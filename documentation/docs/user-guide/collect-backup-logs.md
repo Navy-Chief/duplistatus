@@ -4,6 +4,8 @@
 
 **duplistatus** can retrieve backup logs directly from Duplicati servers to populate the database or restore missing log data. The application automatically skips any duplicate logs that already exist in the database.
 
+For registered gateway-authenticated servers, administrators can also enable [automatic backup collection](settings/server-settings.md#automatic-backup-collection) at a configurable interval. The integrated background service uses the same collection operation and existing gateway profiles.
+
 
 ## Steps to Collect Backup Logs {/* #steps-to-collect-backup-logs */}
 
