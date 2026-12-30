@@ -238,6 +238,64 @@ export function wouldRemoveRecoveryAdmin(userId: string): boolean {
 }
 
 type LinkResult = { status: 'ok'; username: string } | { status: 'not_found' | 'conflict' | 'recovery_required' };
+interface AssociationTarget {
+  id: string;
+  username: string;
+  is_admin: number;
+  must_change_password: number;
+  locked_until: string | null;
+}
+
+function isAssociationTargetEligible(user: AssociationTarget): boolean {
+  return !user.must_change_password &&
+    !(user.locked_until && new Date(user.locked_until).getTime() > Date.now());
+}
+
+export async function listAdminOidcAssociationTargets() {
+  await ensureDatabaseInitialized();
+  const users = db.prepare(`
+    SELECT id, username, is_admin, must_change_password, locked_until FROM users u
+    WHERE NOT EXISTS (SELECT 1 FROM oidc_identities i WHERE i.user_id = u.id)
+    ORDER BY username
+  `).all() as AssociationTarget[];
+  return users.filter(user => isAssociationTargetEligible(user) && !wouldRemoveRecoveryAdmin(user.id))
+    .map(user => ({ userId: user.id, username: user.username, isAdmin: Boolean(user.is_admin) }));
+}
+
+function insertOidcAssociation(userId: string, issuer: string, subject: string, username: string): LinkResult {
+  if (wouldRemoveRecoveryAdmin(userId)) return { status: 'recovery_required' };
+  const inserted = db.prepare('INSERT OR IGNORE INTO oidc_identities (issuer, subject, user_id) VALUES (?, ?, ?)')
+    .run(issuer, subject, userId);
+  if (inserted.changes !== 1) return { status: 'conflict' };
+  db.prepare('DELETE FROM oidc_link_requests WHERE user_id = ? OR (issuer = ? AND subject = ?)').run(userId, issuer, subject);
+  return { status: 'ok', username };
+}
+
+// An administrator can pre-authorize a specific subject obtained from the
+// identity provider's authoritative directory. This is an access grant, not
+// proof of authentication: the first (and every) SSO login still requires the
+// exact issuer/subject in a cryptographically verified ID token.
+export async function associateOidcIdentity(userId: string, issuer: string, subject: string): Promise<LinkResult> {
+  await ensureDatabaseInitialized();
+  return db.transaction((): LinkResult => {
+    const current = readState();
+    const config = readOidcDeployment();
+    if (!current.enabled || issuer !== config.issuer || !isValidOidcSubject(subject)) {
+      return { status: 'conflict' };
+    }
+    const user = dbOps.getUserById.get(userId) as AssociationTarget | undefined;
+    if (!user) return { status: 'not_found' };
+    if (!isAssociationTargetEligible(user)) return { status: 'conflict' };
+    return insertOidcAssociation(userId, config.issuer, subject, user.username);
+  }).immediate();
+}
+
+export function isValidOidcSubject(subject: string): boolean {
+  // OIDC subject identifiers are case-sensitive ASCII strings, at most 255 characters.
+  // Preserve the precise identifier, and reject accidental surrounding whitespace.
+  return subject === subject.trim() && /^[\x20-\x7e]{1,255}$/.test(subject);
+}
+
 
 export async function approveOidcLink(userId: string, requestId: string): Promise<LinkResult> {
   await ensureDatabaseInitialized();
@@ -249,12 +307,7 @@ export async function approveOidcLink(userId: string, requestId: string): Promis
     if (!pending || !user || pending.expires_at <= Date.now()) return { status: 'not_found' };
     if (!current.enabled || current.generation !== pending.generation || readOidcDeployment().fingerprint !== pending.config_hash ||
         user.must_change_password || (user.locked_until && new Date(user.locked_until).getTime() > Date.now())) return { status: 'conflict' };
-    if (wouldRemoveRecoveryAdmin(userId)) return { status: 'recovery_required' };
-    const inserted = db.prepare('INSERT OR IGNORE INTO oidc_identities (issuer, subject, user_id) VALUES (?, ?, ?)')
-      .run(pending.issuer, pending.subject, userId);
-    if (inserted.changes !== 1) return { status: 'conflict' };
-    db.prepare('DELETE FROM oidc_link_requests WHERE user_id = ? OR (issuer = ? AND subject = ?)').run(userId, pending.issuer, pending.subject);
-    return { status: 'ok', username: user.username };
+    return insertOidcAssociation(userId, pending.issuer, pending.subject, user.username);
   }).immediate();
 }
 

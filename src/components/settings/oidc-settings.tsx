@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle,
   AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction
@@ -31,9 +32,16 @@ interface PendingIdentity extends Identity {
   expiresAt: number;
 }
 
+interface AssociationTarget {
+  userId: string;
+  username: string;
+  isAdmin: boolean;
+}
+
 interface Associations {
   identities: Identity[];
   pending: PendingIdentity[];
+  eligibleUsers?: AssociationTarget[];
 }
 
 interface Account extends Associations {
@@ -54,7 +62,7 @@ interface Configuration {
 type Confirmation =
   | { action: 'disable' }
   | { action: 'approve' | 'reject'; identity: PendingIdentity }
-  | { action: 'revoke'; identity: Identity };
+  | { action: 'revoke' | 'associate'; identity: Identity };
 
 async function read<T>(url: string): Promise<T> {
   const response = await fetch(url, { cache: 'no-store', credentials: 'include' });
@@ -90,6 +98,8 @@ export function OidcSettings({ isAdmin, callbackResult }: { isAdmin: boolean; ca
   const [configuration, setConfiguration] = useState<Configuration | null>(null);
   const [associations, setAssociations] = useState<Associations | null>(null);
   const [password, setPassword] = useState('');
+  const [associationUserId, setAssociationUserId] = useState('');
+  const [associationSubject, setAssociationSubject] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -187,6 +197,15 @@ export function OidcSettings({ isAdmin, callbackResult }: { isAdmin: boolean; ca
     }
   }
 
+  function requestAdminAssociation(event: FormEvent) {
+    event.preventDefault();
+    const target = associations?.eligibleUsers?.find(user => user.userId === associationUserId);
+    if (!target || !configuration?.enabled || !configuration.issuer || !associationSubject || busy) return;
+    setConfirmation({
+      action: 'associate',
+      identity: { userId: target.userId, username: target.username, issuer: configuration.issuer, subject: associationSubject }
+    });
+  }
   async function confirm() {
     const selected = confirmation;
     setConfirmation(null);
@@ -202,7 +221,8 @@ export function OidcSettings({ isAdmin, callbackResult }: { isAdmin: boolean; ca
       const response = await mutate(MANAGE_URL, 'PATCH', {
         action: selected.action,
         userId: selected.identity.userId,
-        ...(selected.action === 'revoke' ? {} : { requestId: selected.identity.requestId })
+        ...(selected.action === 'associate' ? { issuer: selected.identity.issuer, subject: selected.identity.subject } :
+          (selected.action === 'approve' || selected.action === 'reject') ? { requestId: selected.identity.requestId } : {})
       });
       if (!response.ok) {
         const body = await response.json().catch(() => ({}));
@@ -212,7 +232,12 @@ export function OidcSettings({ isAdmin, callbackResult }: { isAdmin: boolean; ca
         await load();
         return;
       }
-      setNotice(selected.action === 'approve' ? t("Identity association approved") :
+      if (selected.action === 'associate') {
+        setAssociationUserId('');
+        setAssociationSubject('');
+      }
+      setNotice(selected.action === 'associate' ? t("Identity association saved") :
+        selected.action === 'approve' ? t("Identity association approved") :
         selected.action === 'reject' ? t("Association request rejected") : t("Identity association revoked"));
       await refreshAfterMutation();
     } catch {
@@ -227,6 +252,7 @@ export function OidcSettings({ isAdmin, callbackResult }: { isAdmin: boolean; ca
   const linked = account?.identities[0];
   const pending = account?.pending[0];
   const confirmationTitle = confirmation?.action === 'disable' ? t("Disable single sign-on?") :
+    confirmation?.action === 'associate' ? t("Associate sign-on identity?") :
     confirmation?.action === 'approve' ? t("Approve identity association?") :
     confirmation?.action === 'reject' ? t("Reject association request?") : t("Revoke identity association?");
 
@@ -313,9 +339,44 @@ export function OidcSettings({ isAdmin, callbackResult }: { isAdmin: boolean; ca
         <Card variant="modern">
           <CardHeader>
             <CardTitle>{t("Identity associations")}</CardTitle>
-            <CardDescription>{t("Review verified identities before approving access. Existing user and server permissions apply.")}</CardDescription>
+            <CardDescription>{t("Manage sign-on associations and verified user requests. Existing user and server permissions apply.")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
+            {configuration?.enabled && configuration.configured && (
+              <section className="space-y-3">
+                <h2 className="text-sm font-semibold">{t("Administrator-managed association")}</h2>
+                <p className="text-sm text-muted-foreground">{t("Select an existing local account and enter its exact subject identifier from the configured identity provider. The user can sign in directly with single sign-on.")}</p>
+                <form onSubmit={requestAdminAssociation} className="space-y-3">
+                  <div className="space-y-1">
+                    <Label htmlFor="oidc-association-user">{t("Local user")}</Label>
+                    <Select value={associationUserId} onValueChange={setAssociationUserId} disabled={locked || !associations?.eligibleUsers?.length}>
+                      <SelectTrigger id="oidc-association-user">
+                        <SelectValue placeholder={t("Select a local user")} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {associations?.eligibleUsers?.map(user => (
+                          <SelectItem key={user.userId} value={user.userId}>{user.username}{user.isAdmin ? ' (' + t("Admin") + ')' : ''}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {associations?.eligibleUsers?.length === 0 && (
+                      <p className="text-xs text-muted-foreground">{t("No eligible local accounts. Create a user without a required password change, or unlock an existing user.")}</p>
+                    )}
+                  </div>
+                  <div className="space-y-1">
+                    <Label>{t("Issuer")}</Label>
+                    <p className="break-all text-sm text-muted-foreground">{configuration.issuer}</p>
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="oidc-association-subject">{t("Subject identifier")}</Label>
+                    <Input id="oidc-association-subject" value={associationSubject} maxLength={255}
+                      onChange={e => setAssociationSubject(e.target.value)} disabled={locked || !associations?.eligibleUsers?.length} />
+                    <p className="text-xs text-muted-foreground">{t("Use the authoritative subject identifier from the identity provider. The signed identity must match exactly at sign-in.")}</p>
+                  </div>
+                  <Button type="submit" disabled={locked || !associationUserId || !associationSubject || !associations?.eligibleUsers?.some(user => user.userId === associationUserId)}>{t("Associate identity")}</Button>
+                </form>
+              </section>
+            )}
             <section className="space-y-3">
               <h2 className="text-sm font-semibold">{t("Pending requests")}</h2>
               {associations?.pending.length === 0 && <p className="text-sm text-muted-foreground">{t("No pending association requests")}</p>}
@@ -352,6 +413,7 @@ export function OidcSettings({ isAdmin, callbackResult }: { isAdmin: boolean; ca
             <AlertDialogTitle>{confirmationTitle}</AlertDialogTitle>
             <AlertDialogDescription>
               {confirmation?.action === 'disable' ? t("Disabling single sign-on ends all single sign-on sessions and cancels pending requests. Local password login remains available.") :
+                confirmation?.action === 'associate' ? t("Allow the exact configured issuer and subject to sign in to this local account. Confirm that the subject was obtained from the authoritative identity provider directory.") :
                 confirmation?.action === 'approve' ? t("Allow this verified identity to sign in to the selected local account.") :
                 confirmation?.action === 'reject' ? t("Reject this verified request. The user may request a new association.") :
                 t("Revoking this identity ends its single sign-on sessions and cancels pending requests. Local password login remains available.")}

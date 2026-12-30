@@ -96,6 +96,18 @@ Open **Single sign-on** from the user menu or Settings sidebar. OpenID Connect i
 
 Keep at least one independent local administrator. A provider outage does not prevent local password login, administrative revocation, or disabling single sign-on. Disabling it ends single sign-on sessions and cancels pending requests.
 
+### Administrator-managed association
+
+An administrator can provision single sign-on for an existing local account without asking the user to sign in locally first.
+
+1. Create the local user and assign the desired role and server access. For direct single sign-on, leave **Require Password Change** unchecked. You can use the password generator if the user will use single sign-on exclusively.
+2. In **Settings → Single sign-on → Identity associations**, open **Administrator-managed association**.
+3. Select the eligible local user. Obtain the exact OIDC subject identifier for the configured issuer and client from the identity provider's authoritative administration directory or another trusted administrative source. For Kanidm, consult the user's account UUID using the administrator's supported directory management tools. Do not substitute the username, display name or email for the subject.
+4. Enter the subject, choose **Associate identity**, review the local account and exact issuer/subject, and confirm. The user can now use **Sign in with single sign-on**. Every sign-in still verifies the provider's signed token and exact subject.
+
+Duplicate bindings are rejected. Existing role and server access grants continue to apply. Locked accounts, accounts that require a local password change, and the final independent recovery administrator cannot be associated this way. The administrator can revoke the association using the existing controls.
+
+The user-initiated verified association flow below remains available for providers or accounts where the administrator cannot obtain the authoritative subject.
 ### Associate your account
 
 1. Sign in with your existing duplistatus username and password.

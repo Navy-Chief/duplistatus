@@ -567,11 +567,15 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 80
+        "line": 88
       },
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 264
+        "line": 290
+      },
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 367
       }
     ]
   },
@@ -2252,7 +2256,7 @@
       },
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 240
+        "line": 266
       }
     ]
   },
@@ -2577,7 +2581,7 @@
       },
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 279
+        "line": 305
       }
     ]
   },
@@ -2795,6 +2799,10 @@
         "line": 186
       },
       {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 358
+      },
+      {
         "file": "src/components/settings/user-management-form.tsx",
         "line": 893
       }
@@ -2861,7 +2869,7 @@
       },
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 236
+        "line": 262
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
@@ -5870,7 +5878,7 @@
       },
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 364
+        "line": 426
       },
       {
         "file": "src/components/settings/server-groups-settings.tsx",
@@ -6318,7 +6326,7 @@
       },
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 169
+        "line": 179
       }
     ]
   },
@@ -6467,7 +6475,7 @@
       },
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 300
+        "line": 326
       }
     ]
   },
@@ -14134,7 +14142,7 @@
       },
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 237
+        "line": 263
       }
     ]
   },
@@ -35531,7 +35539,11 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 81
+        "line": 89
+      },
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 371
       }
     ]
   },
@@ -35541,7 +35553,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 149
+        "line": 159
       }
     ]
   },
@@ -35551,7 +35563,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 149
+        "line": 159
       }
     ]
   },
@@ -35561,7 +35573,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 152
+        "line": 162
       }
     ]
   },
@@ -35571,7 +35583,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 170
+        "line": 180
       }
     ]
   },
@@ -35581,11 +35593,11 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 171
+        "line": 181
       },
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 184
+        "line": 194
       }
     ]
   },
@@ -35595,7 +35607,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 210
+        "line": 230
       }
     ]
   },
@@ -35605,11 +35617,21 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 211
+        "line": 231
       },
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 219
+        "line": 244
+      }
+    ]
+  },
+  "6dc0d4f3": {
+    "source": "Identity association saved",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 239
       }
     ]
   },
@@ -35619,7 +35641,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 215
+        "line": 240
       }
     ]
   },
@@ -35629,7 +35651,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 216
+        "line": 241
       }
     ]
   },
@@ -35639,7 +35661,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 216
+        "line": 241
       }
     ]
   },
@@ -35649,7 +35671,17 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 229
+        "line": 254
+      }
+    ]
+  },
+  "116bd15b": {
+    "source": "Associate sign-on identity?",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 255
       }
     ]
   },
@@ -35659,7 +35691,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 230
+        "line": 256
       }
     ]
   },
@@ -35669,7 +35701,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 231
+        "line": 257
       }
     ]
   },
@@ -35679,7 +35711,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 231
+        "line": 257
       }
     ]
   },
@@ -35689,7 +35721,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 243
+        "line": 269
       }
     ]
   },
@@ -35699,7 +35731,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 245
+        "line": 271
       }
     ]
   },
@@ -35709,7 +35741,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 252
+        "line": 278
       }
     ]
   },
@@ -35719,7 +35751,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 253
+        "line": 279
       }
     ]
   },
@@ -35729,7 +35761,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 260
+        "line": 286
       }
     ]
   },
@@ -35739,7 +35771,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 265
+        "line": 291
       }
     ]
   },
@@ -35749,7 +35781,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 266
+        "line": 292
       }
     ]
   },
@@ -35759,7 +35791,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 267
+        "line": 293
       }
     ]
   },
@@ -35769,7 +35801,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 268
+        "line": 294
       }
     ]
   },
@@ -35779,7 +35811,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 270
+        "line": 296
       }
     ]
   },
@@ -35789,7 +35821,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 271
+        "line": 297
       }
     ]
   },
@@ -35799,7 +35831,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 277
+        "line": 303
       }
     ]
   },
@@ -35809,7 +35841,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 280
+        "line": 306
       }
     ]
   },
@@ -35819,7 +35851,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 283
+        "line": 309
       }
     ]
   },
@@ -35829,7 +35861,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 285
+        "line": 311
       }
     ]
   },
@@ -35839,7 +35871,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 290
+        "line": 316
       }
     ]
   },
@@ -35849,11 +35881,11 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 292
+        "line": 318
       },
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 326
+        "line": 387
       }
     ]
   },
@@ -35863,7 +35895,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 295
+        "line": 321
       }
     ]
   },
@@ -35873,7 +35905,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 298
+        "line": 324
       }
     ]
   },
@@ -35883,7 +35915,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 304
+        "line": 330
       }
     ]
   },
@@ -35893,7 +35925,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 304
+        "line": 330
       }
     ]
   },
@@ -35903,7 +35935,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 308
+        "line": 334
       }
     ]
   },
@@ -35913,17 +35945,87 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 315
+        "line": 341
       }
     ]
   },
-  "d7319c8d": {
-    "source": "Review verified identities before approving access. Existing user and server permissions apply.",
+  "c17f79f4": {
+    "source": "Manage sign-on associations and verified user requests. Existing user and server permissions apply.",
     "translated": {},
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 316
+        "line": 342
+      }
+    ]
+  },
+  "cc290638": {
+    "source": "Administrator-managed association",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 347
+      }
+    ]
+  },
+  "871e925b": {
+    "source": "Select an existing local account and enter its exact subject identifier from the configured identity provider. The user can sign in directly with single sign-on.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 348
+      }
+    ]
+  },
+  "c497cf85": {
+    "source": "Local user",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 351
+      }
+    ]
+  },
+  "5c9c660c": {
+    "source": "Select a local user",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 354
+      }
+    ]
+  },
+  "3bf3f8d4": {
+    "source": "No eligible local accounts. Create a user without a required password change, or unlock an existing user.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 363
+      }
+    ]
+  },
+  "e30863b6": {
+    "source": "Use the authoritative subject identifier from the identity provider. The signed identity must match exactly at sign-in.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 374
+      }
+    ]
+  },
+  "28dd0b05": {
+    "source": "Associate identity",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 376
       }
     ]
   },
@@ -35933,7 +36035,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 320
+        "line": 381
       }
     ]
   },
@@ -35943,7 +36045,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 321
+        "line": 382
       }
     ]
   },
@@ -35953,7 +36055,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 328
+        "line": 389
       }
     ]
   },
@@ -35963,7 +36065,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 329
+        "line": 390
       }
     ]
   },
@@ -35973,7 +36075,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 335
+        "line": 396
       }
     ]
   },
@@ -35983,7 +36085,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 336
+        "line": 397
       }
     ]
   },
@@ -35993,7 +36095,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 341
+        "line": 402
       }
     ]
   },
@@ -36003,7 +36105,17 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 354
+        "line": 415
+      }
+    ]
+  },
+  "d7d8498e": {
+    "source": "Allow the exact configured issuer and subject to sign in to this local account. Confirm that the subject was obtained from the authoritative identity provider directory.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 416
       }
     ]
   },
@@ -36013,7 +36125,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 355
+        "line": 417
       }
     ]
   },
@@ -36023,7 +36135,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 356
+        "line": 418
       }
     ]
   },
@@ -36033,7 +36145,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 357
+        "line": 419
       }
     ]
   },
@@ -36043,7 +36155,7 @@
     "locations": [
       {
         "file": "src/components/settings/oidc-settings.tsx",
-        "line": 365
+        "line": 427
       }
     ]
   },
