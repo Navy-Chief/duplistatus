@@ -79,6 +79,10 @@ const HELP_MAP: Record<string, HelpMapping> = {
     url: 'user-guide/settings/ip-allowlist-settings',
     pageName: 'IP Allowlist',
   },
+  'settings:oidc': {
+    url: 'user-guide/settings/user-management-settings#single-sign-on',
+    pageName: 'Single sign-on',
+  },
   'settings:users': {
     url: 'user-guide/settings/user-management-settings',
     pageName: 'User Management',

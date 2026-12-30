@@ -1,114 +1,66 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { defaultAPIConfig } from '@/lib/default-config';
 import { withCSRF } from '@/lib/csrf-middleware';
+import { requireAuth } from '@/lib/auth-middleware';
+import { getServerAccess, serverAllowed } from '@/lib/server-access';
+import { getGatewayProfile } from '@/lib/duplicati-gateway-profile';
+import { gatewayRequest, isGatewayInventory } from '@/lib/duplicati-gateway-client';
+import { createDuplicatiConnection, DUPLICATI_LOGIN_ENDPOINT, makeDuplicatiRequest } from '@/lib/duplicati-client';
+import { parseDuplicatiServerUrl } from '@/lib/duplicati-transport';
 
-export const POST = withCSRF(async (request: NextRequest) => {
+export const POST = withCSRF(requireAuth(async (request: NextRequest, auth) => {
   try {
-    const { server_url } = await request.json();
-
-    if (!server_url || server_url.trim() === '') {
-      return NextResponse.json(
-        { error: 'Server URL is required' },
-        { status: 400 }
-      );
-    }
-
-    // Validate URL format
-    let url: URL;
-    try {
-      url = new URL(server_url);
-      if (!['http:', 'https:'].includes(url.protocol)) {
-        return NextResponse.json(
-          { error: 'URL must use HTTP or HTTPS protocol' },
-          { status: 400 }
-        );
+    const { server_url, serverId } = await request.json();
+    if (typeof serverId === 'string') {
+      if (!serverAllowed(getServerAccess(auth), serverId)) {
+        return NextResponse.json({ error: 'Server not found' }, { status: 404 });
       }
-    } catch {
-      return NextResponse.json(
-        { error: 'Invalid URL format' },
-        { status: 400 }
-      );
+      try {
+        const gateway = await getGatewayProfile(serverId);
+        if (gateway) {
+          const response = await gatewayRequest(gateway, '/api/v1/backups');
+          const success = response.ok && isGatewayInventory(await response.json());
+          return NextResponse.json({ success, message: success ? 'Connection successful' : 'Gateway authentication or inventory request failed' });
+        }
+      } catch (error) {
+        return NextResponse.json({ success: false, message: error instanceof Error ? error.message : 'Gateway connection failed' });
+      }
+    }
+    if (typeof server_url !== 'string' || !server_url.trim()) {
+      return NextResponse.json({ error: 'Server URL is required' }, { status: 400 });
     }
 
-    // Test connection to the server
-    const testUrl = `${url.origin}/api/v1/auth/login`;
-    
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), defaultAPIConfig.requestTimeout);
+    const endpoint = parseDuplicatiServerUrl(server_url);
+    if (!endpoint) {
+      return NextResponse.json({ error: 'Invalid HTTP or HTTPS server URL' }, { status: 400 });
+    }
 
-      const response = await fetch(testUrl, {
+    try {
+      const connection = createDuplicatiConnection(endpoint.hostname, endpoint.port, endpoint.protocol);
+      const response = await makeDuplicatiRequest(`${connection.baseUrl}${DUPLICATI_LOGIN_ENDPOINT}`, {
+        ...connection.requestOptions,
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: JSON.stringify({
-          Password: 'x',
-          RememberMe: true
-        }),
-        signal: controller.signal
+        body: JSON.stringify({ Password: 'x', RememberMe: true }),
       });
 
-      clearTimeout(timeoutId);
-
-      // Check if we got the expected response
       if (response.status === 401) {
-        try {
-          const responseData = await response.json();
-          if (responseData.Error === 'Failed to log in' && responseData.Code === 401) {
-            return NextResponse.json({ 
-              success: true, 
-              message: 'Connection successful' 
-            });
-          }
-        } catch {
-          // If we can't parse JSON but got 401, it's still a successful connection
-          return NextResponse.json({ 
-            success: true, 
-            message: 'Connection successful' 
-          });
+        const data = await response.json();
+        // An anonymous 401 establishes connectivity. Retain compatibility with
+        // versions returning a non-JSON authentication error.
+        if (data === null || typeof data === 'string' ||
+          (typeof data === 'object' && 'Error' in data && 'Code' in data &&
+            data.Error === 'Failed to log in' && data.Code === 401)) {
+          return NextResponse.json({ success: true, message: 'Connection successful' });
         }
       }
 
-      return NextResponse.json({ 
-        success: false, 
-        message: `Server responded with status ${response.status}` 
-      });
-
-    } catch (fetchError) {
-      if (fetchError instanceof Error && fetchError.name === 'AbortError') {
-        return NextResponse.json({ 
-          success: false, 
-          message: 'Connection timeout - server may be unreachable or slow to respond' 
-        });
-      }
-      
-      const errorMessage = fetchError instanceof Error ? fetchError.message : 'Connection failed';
-      
-      // Provide helpful suggestions based on the error and protocol
-      let enhancedMessage = errorMessage;
-      if (errorMessage.includes('ECONNREFUSED') || errorMessage.includes('EHOSTUNREACH')) {
-        if (url.protocol === 'https:') {
-          enhancedMessage += '. If the server doesn\'t support HTTPS, try using HTTP instead';
-        } else if (url.protocol === 'http:') {
-          enhancedMessage += '. If the server requires HTTPS, try using HTTPS instead';
-        }
-      } else if (errorMessage.includes('certificate') || errorMessage.includes('SSL') || errorMessage.includes('TLS')) {
-        enhancedMessage += '. This appears to be an SSL/TLS certificate issue with HTTPS connection';
-      }
-      
-      return NextResponse.json({ 
-        success: false, 
-        message: enhancedMessage
+      return NextResponse.json({ success: false, message: `Server responded with status ${response.status}` });
+    } catch (error) {
+      return NextResponse.json({
+        success: false,
+        message: error instanceof Error ? error.message : 'Connection failed',
       });
     }
-
-  } catch (error) {
-    console.error('Error testing server connection:', error instanceof Error ? error.message : String(error));
-    return NextResponse.json(
-      { error: 'Failed to test connection' },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: 'Failed to test connection' }, { status: 500 });
   }
-});
+}));

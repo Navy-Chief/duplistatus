@@ -199,3 +199,14 @@ export const authenticatedRequest = async (
 ): Promise<Response> => {
   return await authenticatedRequestWithRecovery(url, options);
 };
+
+export async function logoutCurrentSession(destination: '/login' | '/login?oidc=logged-out' | '/login?oidc=local-required' = '/login'): Promise<void> {
+  const csrfResponse = await fetch('/api/csrf', { cache: 'no-store' });
+  if (!csrfResponse.ok) throw new Error('Could not obtain logout CSRF token');
+  const { token } = await csrfResponse.json();
+  const response = await fetch('/api/auth/logout', {
+    method: 'POST', headers: { 'X-CSRF-Token': token }, credentials: 'include'
+  });
+  if (!response.ok) throw new Error('Logout failed');
+  window.location.replace(destination);
+}

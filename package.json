@@ -90,6 +90,7 @@
     "next": "16.5.3",
     "node-cron": "^4.6.0",
     "nodemailer": "^11.1.0",
+    "openid-client": "^6.9.1",
     "postcss": "^8.5.35",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",

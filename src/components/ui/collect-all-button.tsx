@@ -123,8 +123,8 @@ export function CollectAllButton({
     // Identify and update status for ineligible servers
     if (!dynamicMode) {
       servers.forEach(server => {
-        const hasUrl = server.server_url && server.server_url.trim() !== '' && isValidUrl(server.server_url);
-        const hasPassword = server.hasPassword;
+        const hasUrl = Boolean(server.gatewayProfile) || server.server_url && server.server_url.trim() !== '' && isValidUrl(server.server_url);
+        const hasPassword = server.hasPassword || Boolean(server.gatewayProfile);
         
         if (!hasUrl && !hasPassword) {
           onServerStatusUpdate?.(server.id, 'need_url_and_password');

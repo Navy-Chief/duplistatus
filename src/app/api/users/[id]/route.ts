@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { dbOps, ensureDatabaseInitialized } from '@/lib/db';
+import { db, dbOps, ensureDatabaseInitialized } from '@/lib/db';
 import { hashPassword, generateSecurePassword, validatePassword } from '@/lib/auth';
 import { AuditLogger } from '@/lib/audit-logger';
 import { withCSRF } from '@/lib/csrf-middleware';
@@ -7,6 +7,7 @@ import { requireAdmin } from '@/lib/auth-middleware';
 import { getClientIpAddress } from '@/lib/ip-utils';
 import { parseServerGrantInput, readUserServerGrant, saveUserServerGrant } from '@/lib/user-server-grants';
 import { deleteUserPreferences } from '@/lib/user-preferences-store';
+import { wouldRemoveRecoveryAdmin } from '@/lib/oidc-store';
 
 // PATCH /api/users/[id] - Update user
 export const PATCH = withCSRF(requireAdmin(async (request: NextRequest, authContext) => {
@@ -55,6 +56,9 @@ export const PATCH = withCSRF(requireAdmin(async (request: NextRequest, authCont
     }
 
     const nextIsAdmin = isAdmin !== undefined ? Boolean(isAdmin) : existingUser.is_admin === 1;
+    if (!nextIsAdmin && wouldRemoveRecoveryAdmin(userId)) {
+      return NextResponse.json({ error: 'At least one independent local administrator is required' }, { status: 409 });
+    }
     const grantTouched = isAdmin !== undefined || accessAllServers !== undefined || serverIds !== undefined || accessMode !== undefined || accessGroupId !== undefined;
     let savedGrant = readUserServerGrant(
       userId,
@@ -62,6 +66,7 @@ export const PATCH = withCSRF(requireAdmin(async (request: NextRequest, authCont
       existingUser.access_all_servers ?? 1,
       existingUser.access_group_id ?? null
     );
+    let nextGrant: typeof savedGrant | undefined;
     if (grantTouched) {
       const parsedGrant = parseServerGrantInput(
         nextIsAdmin,
@@ -73,18 +78,7 @@ export const PATCH = withCSRF(requireAdmin(async (request: NextRequest, authCont
       if ('error' in parsedGrant) {
         return NextResponse.json({ error: parsedGrant.error }, { status: 400 });
       }
-      try {
-        saveUserServerGrant(userId, parsedGrant.grant);
-        savedGrant = parsedGrant.grant;
-      } catch (error) {
-        if (error instanceof Error && error.message === 'UNKNOWN_SERVER') {
-          return NextResponse.json({ error: 'One or more servers were not found' }, { status: 400 });
-        }
-        if (error instanceof Error && error.message === 'UNKNOWN_GROUP') {
-          return NextResponse.json({ error: 'Server group not found' }, { status: 400 });
-        }
-        throw error;
-      }
+      nextGrant = parsedGrant.grant;
     }
 
     // Prepare update data
@@ -136,21 +130,22 @@ export const PATCH = withCSRF(requireAdmin(async (request: NextRequest, authCont
       updateData.must_change_password = mustChangePassword;
 
       // Update user
-      dbOps.updateUser.run(
-        updateData.username || existingUser.username,
-        updateData.is_admin !== undefined ? updateData.is_admin : existingUser.is_admin,
-        updateData.must_change_password,
-        userId
-      );
-
-      // Update password if reset
-      if (updateData.password_hash) {
-        dbOps.updateUserPassword.run(
-          updateData.password_hash,
+      const updated = db.transaction(() => {
+        if (!nextIsAdmin && wouldRemoveRecoveryAdmin(userId)) return false;
+        if (nextGrant) saveUserServerGrant(userId, nextGrant);
+        dbOps.updateUser.run(
+          updateData.username || existingUser.username,
+          updateData.is_admin !== undefined ? updateData.is_admin : existingUser.is_admin,
           updateData.must_change_password,
           userId
         );
-      }
+        if (updateData.password_hash) {
+          dbOps.updateUserPassword.run(updateData.password_hash, updateData.must_change_password, userId);
+        }
+        return true;
+      }).immediate();
+      if (!updated) return NextResponse.json({ error: 'At least one independent local administrator is required' }, { status: 409 });
+      if (nextGrant) savedGrant = nextGrant;
 
       // Log audit event
       await AuditLogger.logUserManagement(
@@ -209,12 +204,19 @@ export const PATCH = withCSRF(requireAdmin(async (request: NextRequest, authCont
     }
 
     // Regular update (no password reset)
-    dbOps.updateUser.run(
-      updateData.username || existingUser.username,
-      updateData.is_admin !== undefined ? updateData.is_admin : existingUser.is_admin,
-      updateData.must_change_password !== undefined ? updateData.must_change_password : existingUser.must_change_password,
-      userId
-    );
+    const updated = db.transaction(() => {
+      if (!nextIsAdmin && wouldRemoveRecoveryAdmin(userId)) return false;
+      if (nextGrant) saveUserServerGrant(userId, nextGrant);
+      dbOps.updateUser.run(
+        updateData.username || existingUser.username,
+        updateData.is_admin !== undefined ? updateData.is_admin : existingUser.is_admin,
+        updateData.must_change_password !== undefined ? updateData.must_change_password : existingUser.must_change_password,
+        userId
+      );
+      return true;
+    }).immediate();
+    if (!updated) return NextResponse.json({ error: 'At least one independent local administrator is required' }, { status: 409 });
+    if (nextGrant) savedGrant = nextGrant;
 
     // Log audit event
     const changes: Record<string, unknown> = {};
@@ -261,6 +263,12 @@ export const PATCH = withCSRF(requireAdmin(async (request: NextRequest, authCont
     });
 
   } catch (error) {
+    if (error instanceof Error && error.message === 'UNKNOWN_SERVER') {
+      return NextResponse.json({ error: 'One or more servers were not found' }, { status: 400 });
+    }
+    if (error instanceof Error && error.message === 'UNKNOWN_GROUP') {
+      return NextResponse.json({ error: 'Server group not found' }, { status: 400 });
+    }
     console.error('[Users] Update user error:', error);
     return NextResponse.json(
       { error: 'Internal server error' },
@@ -319,7 +327,15 @@ export const DELETE = withCSRF(requireAdmin(async (request: NextRequest, authCon
     const ipAddress = getClientIpAddress(request);
     const userAgent = request.headers.get('user-agent') || 'unknown';
 
-    // Log audit event before deletion
+    // Delete and enforce the recovery-account invariant in a single writer transaction.
+    const deleted = db.transaction(() => {
+      if (wouldRemoveRecoveryAdmin(userId)) return false;
+      dbOps.deleteUser.run(userId);
+      return true;
+    }).immediate();
+    if (!deleted) return NextResponse.json({ error: 'At least one independent local administrator is required' }, { status: 409 });
+
+    // Log audit event after deletion
     await AuditLogger.logUserManagement(
       'user_deleted',
       authContext.userId,
@@ -335,8 +351,6 @@ export const DELETE = withCSRF(requireAdmin(async (request: NextRequest, authCon
       userAgent
     );
 
-    // Delete user (cascade will delete sessions)
-    dbOps.deleteUser.run(userId);
     deleteUserPreferences(userId);
 
     return NextResponse.json({

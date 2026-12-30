@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Security
+- **Single sign-on UI**: Optional OIDC login, verified account association, administrator approval and rejection, revocation, deployment settings and local recovery are integrated into the login page, user menu and Settings. Browser errors return to the application with safe messages, and same-origin deep links are preserved.
+- **Verified OIDC account association**: Existing local accounts can request association after password confirmation and OIDC identity proof. Administrators approve or revoke associations; revocation invalidates the affected OIDC sessions. A separate unassociated local administrator remains available for recovery, including during identity provider outages.
+- **Optional OpenID Connect foundation**: Administrator-controlled OIDC is disabled by default. Verified HTTPS discovery, PKCE, signature and claim validation, single-use authorization transactions and authorization-code replay protection support sign-in to preassociated local accounts. Local password sign-in remains available.
+- **Optional Duplicati gateway authentication**: Administrators can select a deployment-bound mTLS profile for a registered server, keeping the browser management URL separate. Collection (999 history entries per job), schedule synchronization, connection tests and automatic setup use the configured gateway identity and are subject to gateway authorization. Native password authentication remains the default; gateway credentials are read from mounted files, and gateway mode always requires verified HTTPS.
+- **Secure Duplicati transport**: Verify certificate trust and hostname on HTTPS requests, remove protocol probing and HTTP fallback, reject redirects, and preserve explicitly stored HTTP connections. New connections offer an explicit protocol selector defaulting to HTTPS. Administrators can require HTTPS for every outbound Duplicati connection in Settings → Servers (disabled by default). Trusted private CA bundles may be configured via `NODE_EXTRA_CA_CERTS` (`src/lib/duplicati-client.ts`, `src/lib/duplicati-transport.ts`, Duplicati collection, synchronization, setup and connection-test routes, collection and setup forms).
+
 ## [1.6.0] - 2026-12-20
 
 ### Fixed

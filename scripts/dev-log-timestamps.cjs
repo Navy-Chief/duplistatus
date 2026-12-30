@@ -13,7 +13,8 @@ function formatDevLogTimestamp() {
 }
 
 function redactApiKeyFromLogLine(line) {
-  return line.replace(/([?&]api_key=)[^&\s]*/gi, '$1[REDACTED]');
+  return line.replace(/(\/api\/auth\/oidc\/callback)\?[^\s]*/gi, '$1?[REDACTED]')
+    .replace(/([?&]api_key=)[^&\s]*/gi, '$1[REDACTED]');
 }
 
 function prefixRequestLogLine(line) {

@@ -76,6 +76,7 @@ export const GET = withCSRF(async (request: NextRequest) => {
       groupId?: string | null;
       groupName?: string | null;
       hasPassword: boolean;
+      gatewayProfile?: string | null;
     }[]).map((server) => {
       const backupKey = `${server.server_id}:${server.backup_name}`;
       const settings = backupSettings[backupKey];
@@ -95,6 +96,7 @@ export const GET = withCSRF(async (request: NextRequest) => {
         groupId: server.groupId ?? null,
         groupName: server.groupName ?? null,
         hasPassword: server.hasPassword,
+        gatewayProfile: server.gatewayProfile ?? null,
         expectedBackupDate,
         lastBackupDate
       };

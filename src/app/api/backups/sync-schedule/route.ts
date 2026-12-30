@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getGatewayProfile, getGatewayProfileId } from '@/lib/duplicati-gateway-profile';
+import { gatewayRequest, isGatewayInventory } from '@/lib/duplicati-gateway-client';
+import type { DuplicatiRequestResponse } from '@/lib/duplicati-client';
 import { dbOps } from '@/lib/db';
 import { getConfigBackupSettings, getServerInfoById, promoteProvisionalServerId, setConfiguration } from '@/lib/db-utils';
 import { defaultAPIConfig } from '@/lib/default-config';
@@ -17,9 +20,11 @@ import {
   type MatchableServerRecord,
 } from '@/lib/duplicati-identity';
 import {
-  detectProtocolAndConnect,
+  createDuplicatiConnection,
+  loginToDuplicati,
   makeDuplicatiRequest,
 } from '@/lib/duplicati-client';
+import { isDuplicatiProtocol, parseDuplicatiServerUrl, type DuplicatiProtocol } from '@/lib/duplicati-transport';
 
 // Type definitions for API responses
 interface SystemInfoOption {
@@ -175,6 +180,7 @@ export const POST = withCSRF(requireAuth(async (request: NextRequest, authContex
     const requestBody = await request.json();
     const { 
       hostname, 
+      protocol,
       port = defaultAPIConfig.duplicatiPort, 
       password, 
       serverId
@@ -186,247 +192,254 @@ export const POST = withCSRF(requireAuth(async (request: NextRequest, authContex
       return NextResponse.json({ error: 'Server not found' }, { status: 404 });
     }
 
-    let finalHostname: string;
-    let finalPort: number;
-    let finalPassword: string;
-
-    // Handle three types of calls: hostname/port, serverID only, or serverID with updates
-    if (serverId) {
-      // Get server information from database
-      const serverInfo = getServerInfoById(serverId);
-      if (!serverInfo) {
-        return NextResponse.json(
-          { error: 'Server not found' },
-          { status: 404 }
-        );
+    const gateway = typeof serverId === 'string' ? await getGatewayProfile(serverId) : null;
+    let detectedServerName: string;
+    let serverIdForSchedule: string | undefined;
+    let readDuplicati: (path: string) => Promise<DuplicatiRequestResponse>;
+    const apiBackupsEndpoint = '/api/v1/backups';
+    if (gateway) {
+      if (hostname !== undefined || password !== undefined || protocol !== undefined || requestBody.port !== undefined) {
+        return NextResponse.json({ error: 'Gateway connections use the configured server profile only.' }, { status: 400 });
+      }
+      const server = getServerInfoById(gateway.serverId);
+      if (!server) return NextResponse.json({ error: 'Server not found' }, { status: 404 });
+      detectedServerName = server.name;
+      serverNameForError = server.name;
+      serverIdForSchedule = gateway.serverId;
+      readDuplicati = path => gatewayRequest(gateway, path);
+      const infoResponse = await readDuplicati('/api/v1/systeminfo');
+      if (infoResponse.ok) {
+        const systemInfo = await infoResponse.json() as SystemInfo;
+        const metadata = await readDuplicati(DUPLICATI_SERVERSETTINGS_ENDPOINT);
+        const settings = metadata.ok ? await metadata.json() : undefined;
+        const detectedId = await resolveDuplicatiMachineId(systemInfo, async () => settings);
+        if (detectedId && detectedId !== gateway.serverId) {
+          throw new Error('Gateway server identity does not match the registered server.');
+        }
+      } else if (infoResponse.status !== 403) {
+        throw new Error('Gateway system information request failed.');
       }
 
-      // Check if hostname and password are provided (update case)
-      if (hostname && password) {
-        // Update case: use provided hostname/port/password and update database
-        finalHostname = hostname;
-        finalPort = port;
-        finalPassword = password;
-        
-        // Let detectProtocolAndConnect determine the correct protocol
-        await detectProtocolAndConnect(hostname, port, password);
-      } else {
-        // ServerID only case: get password from database
-        try {
-          const serverPassword = getServerPassword(serverId);
-          if (!serverPassword) {
+    } else {
+      if (protocol !== undefined && !isDuplicatiProtocol(protocol)) {
+        return NextResponse.json({ error: 'Protocol must be http or https' }, { status: 400 });
+      }
+      let finalProtocol: DuplicatiProtocol = protocol ?? 'https';
+      let finalHostname: string;
+      let finalPort: number;
+      let finalPassword: string;
+
+      // Handle three types of calls: hostname/port, serverID only, or serverID with updates
+      if (serverId) {
+        // Get server information from database
+        const serverInfo = getServerInfoById(serverId);
+        if (!serverInfo) {
+          return NextResponse.json(
+            { error: 'Server not found' },
+            { status: 404 }
+          );
+        }
+
+        const storedEndpoint = parseDuplicatiServerUrl(serverInfo.server_url);
+        finalProtocol = protocol ?? storedEndpoint?.protocol ?? 'https';
+
+        // Check if hostname and password are provided (update case)
+        if (hostname && password) {
+          // Update case: use provided hostname/port/password and update database
+          finalHostname = hostname;
+          finalPort = port;
+          finalPassword = password;
+
+        } else {
+          // ServerID only case: get password from database
+          try {
+            const serverPassword = getServerPassword(serverId);
+            if (!serverPassword) {
+              return NextResponse.json(
+                {
+                  error: `No password stored for this server. Please provide hostname and password to update server credentials, or set the password in Settings.`,
+                  serverInfo: serverInfo
+                },
+                { status: 404 }
+              );
+            }
+            finalPassword = serverPassword;
+          } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : String(error);
+
+            // Check if this is a master key error
+            if (errorMessage.includes('MASTER_KEY_INVALID')) {
+              return NextResponse.json(
+                {
+                  error: 'The master key is no longer valid. All encrypted passwords and settings must be reconfigured.',
+                  masterKeyInvalid: true
+                },
+                { status: 400 }
+              );
+            }
+
             return NextResponse.json(
-              { 
-                error: `No password stored for this server. Please provide hostname and password to update server credentials, or set the password in Settings.`,
-                serverInfo: serverInfo
-              },
-              { status: 404 }
+              { error: 'Failed to retrieve server password' },
+              { status: 500 }
             );
           }
-          finalPassword = serverPassword;
-        } catch (error) {
-          const errorMessage = error instanceof Error ? error.message : String(error);
-          
-          // Check if this is a master key error
-          if (errorMessage.includes('MASTER_KEY_INVALID')) {
+
+          if (!storedEndpoint) {
             return NextResponse.json(
-              { 
-                error: 'The master key is no longer valid. All encrypted passwords and settings must be reconfigured.',
-                masterKeyInvalid: true
-              },
+              { error: 'Invalid server URL format' },
               { status: 400 }
             );
           }
-          
-          return NextResponse.json(
-            { error: 'Failed to retrieve server password' },
-            { status: 500 }
-          );
+          finalHostname = storedEndpoint.hostname;
+          finalPort = storedEndpoint.port;
         }
-
-        // Parse server_url to extract hostname and port
-        try {
-          const serverUrl = new URL(serverInfo.server_url);
-          finalHostname = serverUrl.hostname;
-          finalPort = parseInt(serverUrl.port) || (serverUrl.protocol === 'https:' ? 443 : 80);
-        } catch {
+      } else {
+        // Use provided hostname/port/password (no serverID)
+        if (!hostname) {
           return NextResponse.json(
-            { error: 'Invalid server URL format' },
+            { error: 'Hostname is required when serverId is not provided' },
             { status: 400 }
           );
         }
+
+        if (!password) {
+          return NextResponse.json(
+            { error: 'Password is required when serverId is not provided' },
+            { status: 400 }
+          );
+        }
+
+        finalHostname = hostname;
+        finalPort = port;
+        finalPassword = password;
       }
-    } else {
-      // Use provided hostname/port/password (no serverID)
-      if (!hostname) {
-        return NextResponse.json(
-          { error: 'Hostname is required when serverId is not provided' },
-          { status: 400 }
+
+      // Step 1: Use only the configured origin and protocol.
+      const connection = createDuplicatiConnection(finalHostname, finalPort, finalProtocol);
+      const { baseUrl, requestOptions } = connection;
+
+      const apiSysteminfoEndpoint = '/api/v1/systeminfo';
+
+
+      // Step 2: Authenticate once using the configured transport.
+      const authToken = await loginToDuplicati(connection, finalPassword);
+      readDuplicati = path => makeDuplicatiRequest(baseUrl + path, {
+        ...requestOptions, headers: { ...requestOptions.headers, Authorization: 'Bearer ' + authToken }
+      });
+
+      // Step 3: Get system info to detect server ID
+      let systemInfoResponse;
+      try {
+        systemInfoResponse = await makeDuplicatiRequest(`${baseUrl}${apiSysteminfoEndpoint}`, {
+          ...requestOptions,
+          headers: {
+            ...requestOptions.headers,
+            'Authorization': `Bearer ${authToken}`
+          }
+        });
+      } catch (error) {
+        console.error('Error during system info request:', error instanceof Error ? error.message : String(error));
+        throw new Error(`System info request failed: ${String(error)}`);
+      }
+
+      if (!systemInfoResponse.ok) {
+        throw new Error(`Failed to get system info: ${systemInfoResponse.statusText}`);
+      }
+
+      const systemInfo: SystemInfo = await systemInfoResponse.json() as SystemInfo;
+
+      let serverSettings: unknown;
+      try {
+        const settingsResponse = await makeDuplicatiRequest(`${baseUrl}${DUPLICATI_SERVERSETTINGS_ENDPOINT}`, {
+          ...requestOptions,
+          headers: {
+            ...requestOptions.headers,
+            'Authorization': `Bearer ${authToken}`
+          }
+        });
+        if (settingsResponse.ok) {
+          serverSettings = await settingsResponse.json();
+        }
+      } catch (error) {
+        console.error(
+          'Failed to read Duplicati server settings:',
+          error instanceof Error ? error.message : String(error)
         );
       }
 
-      if (!password) {
-        return NextResponse.json(
-          { error: 'Password is required when serverId is not provided' },
-          { status: 400 }
-        );
+      const detectedServerNames = resolveDuplicatiServerNames(systemInfo, serverSettings);
+      detectedServerName = detectedServerNames[0];
+
+      // Store server name for error logging
+      serverNameForError = detectedServerName;
+
+      if (!detectedServerName) {
+        console.error('MachineName is missing from system info');
+        console.error('System info structure:', Object.keys(systemInfo));
+        throw new Error('MachineName is missing from system info');
       }
 
-      finalHostname = hostname;
-      finalPort = port;
-      finalPassword = password;
-    }
-
-    // Step 1: Auto-detect protocol and establish connection
-    const { baseUrl, requestOptions } = await detectProtocolAndConnect(finalHostname, finalPort, finalPassword);
-    
-    const apiSysteminfoEndpoint = '/api/v1/systeminfo';
-    const apiBackupsEndpoint = '/api/v1/backups';
-
-    // Step 2: Get authentication token (we already validated connection in detectProtocolAndConnect)
-    const loginEndpoint = '/api/v1/auth/login';
-    let loginResponse;
-    try {
-      loginResponse = await makeDuplicatiRequest(`${baseUrl}${loginEndpoint}`, {
-        ...requestOptions,
-        method: 'POST',
-        body: JSON.stringify({
-          Password: finalPassword,
-          RememberMe: true
-        })
+      // Duplicati 2.4+ lists machine-id in Options with an empty DefaultValue.
+      // The configured id is on /api/v1/serversettings as --machine-id.
+      const detectedServerId = await resolveDuplicatiMachineId(systemInfo, async () => serverSettings);
+      const allServers = dbOps.getAllServers.all() as MatchableServerRecord[];
+      const matchedServerId = matchExistingServerId({
+        allServers,
+        detectedServerId,
+        detectedServerNames,
+        providedServerId,
+        baseUrl,
       });
-    } catch (error) {
-      console.error('Error during login request:', error instanceof Error ? error.message : String(error));
-      throw new Error(`Login request failed: ${String(error)}`);
-    }
 
-    if (!loginResponse.ok) {
-      console.error('Login failed:', loginResponse.statusText);
-      throw new Error(`Login failed: ${loginResponse.statusText}`);
-    }
-
-    const loginData = await loginResponse.json() as { AccessToken?: string };
-    const authToken = loginData.AccessToken;
-
-    if (!authToken) {
-      console.error('No authentication token received');
-      throw new Error('No authentication token received');
-    }
-
-    // Step 3: Get system info to detect server ID
-    let systemInfoResponse;
-    try {
-      systemInfoResponse = await makeDuplicatiRequest(`${baseUrl}${apiSysteminfoEndpoint}`, {
-        ...requestOptions,
-        headers: {
-          ...requestOptions.headers,
-          'Authorization': `Bearer ${authToken}`
+      if (matchedServerId && !serverAllowed(access, matchedServerId)) {
+        const existingServer = getServerInfoById(matchedServerId);
+        if (existingServer) {
+          return NextResponse.json({ error: 'Server not found' }, { status: 404 });
         }
-      });
-    } catch (error) {
-      console.error('Error during system info request:', error instanceof Error ? error.message : String(error));
-      throw new Error(`System info request failed: ${String(error)}`);
-    }
+      }
 
-    if (!systemInfoResponse.ok) {
-      throw new Error(`Failed to get system info: ${systemInfoResponse.statusText}`);
-    }
 
-    const systemInfo: SystemInfo = await systemInfoResponse.json() as SystemInfo;
+      if (matchedServerId && await getGatewayProfileId(matchedServerId)) {
+        return NextResponse.json({ error: 'Use the configured gateway authentication for this server.' }, { status: 400 });
+      }
+      if (
+        matchedServerId &&
+        isProvisionalServerId(matchedServerId) &&
+        detectedServerId &&
+        !allServers.some((server) => server.id === detectedServerId)
+      ) {
+        promoteProvisionalServerId({
+          provisionalServerId: matchedServerId,
+          realServerId: detectedServerId,
+          reportedName: detectedServerName,
+        });
+        serverIdForSchedule = detectedServerId;
+      } else {
+        serverIdForSchedule = matchedServerId ?? providedServerId ?? detectedServerId;
+      }
 
-    let serverSettings: unknown;
-    try {
-      const settingsResponse = await makeDuplicatiRequest(`${baseUrl}${DUPLICATI_SERVERSETTINGS_ENDPOINT}`, {
-        ...requestOptions,
-        headers: {
-          ...requestOptions.headers,
-          'Authorization': `Bearer ${authToken}`
+      if (serverIdForSchedule && !serverAllowed(access, serverIdForSchedule)) {
+        const existingServer = getServerInfoById(serverIdForSchedule);
+        if (existingServer) {
+          return NextResponse.json({ error: 'Server not found' }, { status: 404 });
         }
-      });
-      if (settingsResponse.ok) {
-        serverSettings = await settingsResponse.json();
       }
-    } catch (error) {
-      console.error(
-        'Failed to read Duplicati server settings:',
-        error instanceof Error ? error.message : String(error)
-      );
-    }
 
-    const detectedServerNames = resolveDuplicatiServerNames(systemInfo, serverSettings);
-    const detectedServerName = detectedServerNames[0];
-    
-    // Store server name for error logging
-    serverNameForError = detectedServerName;
-
-    if (!detectedServerName) {
-      console.error('MachineName is missing from system info');
-      console.error('System info structure:', Object.keys(systemInfo));
-      throw new Error('MachineName is missing from system info');
-    }
-
-    // Duplicati 2.4+ lists machine-id in Options with an empty DefaultValue.
-    // The configured id is on /api/v1/serversettings as --machine-id.
-    const detectedServerId = await resolveDuplicatiMachineId(systemInfo, async () => serverSettings);
-    const allServers = dbOps.getAllServers.all() as MatchableServerRecord[];
-    const matchedServerId = matchExistingServerId({
-      allServers,
-      detectedServerId,
-      detectedServerNames,
-      providedServerId,
-      baseUrl,
-    });
-
-    if (matchedServerId && !serverAllowed(access, matchedServerId)) {
-      const existingServer = getServerInfoById(matchedServerId);
-      if (existingServer) {
-        return NextResponse.json({ error: 'Server not found' }, { status: 404 });
+      if (!serverIdForSchedule) {
+        console.error('Could not determine Duplicati machine-id from systeminfo or serversettings');
+        console.error('Available option names:', systemInfo.Options?.map(opt => opt.Name));
+        throw new Error('Could not determine the Duplicati machine-id. Set Duplicati → Settings → Advanced Options → Machine-id and try again.');
       }
+
     }
 
-    let serverIdForSchedule: string | undefined;
-    if (
-      matchedServerId &&
-      isProvisionalServerId(matchedServerId) &&
-      detectedServerId &&
-      !allServers.some((server) => server.id === detectedServerId)
-    ) {
-      promoteProvisionalServerId({
-        provisionalServerId: matchedServerId,
-        realServerId: detectedServerId,
-        reportedName: detectedServerName,
-      });
-      serverIdForSchedule = detectedServerId;
-    } else {
-      serverIdForSchedule = matchedServerId ?? providedServerId ?? detectedServerId;
-    }
-
-    if (serverIdForSchedule && !serverAllowed(access, serverIdForSchedule)) {
-      const existingServer = getServerInfoById(serverIdForSchedule);
-      if (existingServer) {
-        return NextResponse.json({ error: 'Server not found' }, { status: 404 });
-      }
-    }
-
-    if (!serverIdForSchedule) {
-      console.error('Could not determine Duplicati machine-id from systeminfo or serversettings');
-      console.error('Available option names:', systemInfo.Options?.map(opt => opt.Name));
-      throw new Error('Could not determine the Duplicati machine-id. Set Duplicati → Settings → Advanced Options → Machine-id and try again.');
-    }
-    
     // Ensure backup settings are complete for all servers and backups
     await getConfigBackupSettings();
 
     // Step 4: Get list of backups
     let backupsResponse;
     try {
-      backupsResponse = await makeDuplicatiRequest(`${baseUrl}${apiBackupsEndpoint}`, {
-        ...requestOptions,
-        headers: {
-          ...requestOptions.headers,
-          'Authorization': `Bearer ${authToken}`
-        }
-      });
+      backupsResponse = await readDuplicati(apiBackupsEndpoint);
     } catch (error) {
       console.error('Error during backups list request:', error instanceof Error ? error.message : String(error));
       throw new Error(`Backups list request failed: ${String(error)}`);
@@ -437,7 +450,9 @@ export const POST = withCSRF(requireAuth(async (request: NextRequest, authContex
       throw new Error(`Failed to get backups list: ${backupsResponse.statusText}`);
     }
 
-    const backups: BackupInfo[] = await backupsResponse.json() as BackupInfo[];
+    const inventory = await backupsResponse.json();
+    if (gateway && !isGatewayInventory(inventory)) throw new Error('Invalid Duplicati gateway inventory response.');
+    const backups = inventory as BackupInfo[];
 
     if (!backups.length) {
       return NextResponse.json({ 

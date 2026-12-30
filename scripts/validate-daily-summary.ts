@@ -392,12 +392,15 @@ function testLedger(): void {
 }
 
 function testMigration(): void {
-  console.log('Migration 4.2');
+  console.log('Migration from schema 4.1 and 4.4 to current schema');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'duplistatus-ds-'));
   const dbPath = path.join(dir, 'test.db');
   const database = new Database(dbPath);
   database.exec(`
     CREATE TABLE db_version (version TEXT PRIMARY KEY, applied_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+    CREATE TABLE servers (id TEXT PRIMARY KEY, name TEXT NOT NULL);
+    CREATE TABLE users (id TEXT PRIMARY KEY, username TEXT NOT NULL);
+    CREATE TABLE sessions (id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id), expires_at DATETIME NOT NULL);
     CREATE TABLE configurations (key TEXT PRIMARY KEY NOT NULL, value TEXT);
     CREATE TABLE api_keys (
       id TEXT PRIMARY KEY,
@@ -411,6 +414,7 @@ function testMigration(): void {
     );
   `);
   database.prepare('INSERT INTO db_version (version) VALUES (?)').run('4.1');
+  database.prepare('INSERT INTO sessions (id, expires_at) VALUES (?, ?)').run('legacy-session', '2099-01-01T00:00:00Z');
   database.prepare('INSERT INTO configurations (key, value) VALUES (?, ?)').run(
     'notification_templates',
     JSON.stringify({ language: 'en-GB', success: { title: 'custom', message: 'keep', priority: 'default', tags: 'x' }, warning: { title: 'w', message: 'w', priority: 'high', tags: 'y' }, overdueBackup: { title: 'o', message: 'o', priority: 'default', tags: 'z' } })
@@ -419,6 +423,10 @@ function testMigration(): void {
   migrator.runMigrationsSync();
   const version = database.prepare('SELECT version FROM db_version ORDER BY applied_at DESC LIMIT 1').get() as { version: string };
   assert.equal(version.version, LATEST_SCHEMA_VERSION);
+  assert.deepEqual(database.prepare('SELECT auth_method FROM sessions WHERE id = ?').get('legacy-session'), { auth_method: 'local' });
+  assert.deepEqual(database.prepare('SELECT COUNT(*) AS count FROM oidc_identities').get(), { count: 0 });
+  assert.deepEqual(database.prepare('SELECT COUNT(*) AS count FROM oidc_transactions').get(), { count: 0 });
+  assert.deepEqual(database.prepare('SELECT COUNT(*) AS count FROM oidc_link_requests').get(), { count: 0 });
   const table = database.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='daily_summary_deliveries'").get();
   assert.ok(table);
   const stored = database.prepare('SELECT value FROM configurations WHERE key = ?').get('notification_templates') as { value: string };
@@ -454,6 +462,9 @@ function testMigration(): void {
   const upgrade = new Database(upgradePath);
   upgrade.exec(`
     CREATE TABLE db_version (version TEXT PRIMARY KEY, applied_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+    CREATE TABLE servers (id TEXT PRIMARY KEY, name TEXT NOT NULL);
+    CREATE TABLE users (id TEXT PRIMARY KEY, username TEXT NOT NULL);
+    CREATE TABLE sessions (id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id), expires_at DATETIME NOT NULL);
     CREATE TABLE server_groups (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,

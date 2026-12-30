@@ -42,6 +42,8 @@ function LoginForm({ t }: { t: TFunction }) {
   const [rememberMe, setRememberMe] = useState<boolean>(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [oidcEnabled, setOidcEnabled] = useState(false);
+  const oidcResult = searchParams.get("oidc");
   const [showAdminTip, setShowAdminTip] = useState(false);
   const [showKeyChangedModal, setShowKeyChangedModal] = useState(false);
   const checkAuthCalledRef = useRef(false);
@@ -79,6 +81,10 @@ function LoginForm({ t }: { t: TFunction }) {
         const response = await fetch("/api/auth/me");
         const data = await response.json();
         if (data.authenticated) {
+          if (searchParams.get("oidc") === "failed") {
+            router.replace("/settings?tab=oidc&oidc=failed");
+            return;
+          }
           const redirectUrl = searchParams.get("redirect");
           const targetUrl = validateRedirectUrl(redirectUrl);
           if (
@@ -114,6 +120,15 @@ function LoginForm({ t }: { t: TFunction }) {
       }
     }
     checkAdminMustChangePassword();
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/oidc/status", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => { if (active) setOidcEnabled(data?.enabled === true); })
+      .catch(() => { if (active) setOidcEnabled(false); });
+    return () => { active = false; };
   }, []);
 
   const handleRememberMeChange = (checked: boolean) => {
@@ -248,6 +263,21 @@ function LoginForm({ t }: { t: TFunction }) {
               <CardDescription>{t("Enter your credentials to access your account")}</CardDescription>
             </CardHeader>
             <CardContent>
+              {oidcResult === "failed" && (
+                <p role="alert" className="mb-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+                  {t("Single sign-on failed. Try again or use your local password.")}
+                </p>
+              )}
+              {oidcResult === "logged-out" && (
+                <p role="status" className="mb-4 rounded-md bg-muted p-3 text-sm">
+                  {t("You have signed out of duplistatus. Your identity provider session may still be active.")}
+                </p>
+              )}
+              {oidcResult === "local-required" && (
+                <p role="status" className="mb-4 rounded-md bg-muted p-3 text-sm">
+                  {t("Sign in with your local password to continue.")}
+                </p>
+              )}
               <form className="space-y-4" onSubmit={handleSubmit}>
                 {error && (
                   <div className="rounded-md bg-destructive/10 p-4">
@@ -295,6 +325,18 @@ function LoginForm({ t }: { t: TFunction }) {
                   {loading ? t("Logging in...") : t("Log in")}
                 </Button>
               </form>
+              {oidcEnabled && (
+                <div className="mt-4 space-y-3 border-t pt-4">
+                  <Button type="button" variant="outline" className="w-full" disabled={loading}
+                    onClick={() => {
+                      setLoading(true);
+                      const redirect = validateRedirectUrl(searchParams.get("redirect"));
+                      window.location.assign(new URL("/api/auth/oidc/start?" + new URLSearchParams({ redirect }), window.location.origin).href);
+                    }}>
+                    {t("Sign in with single sign-on")}
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
 

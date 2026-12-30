@@ -30,6 +30,7 @@ import { useConfiguration } from "@/contexts/configuration-context";
 import { useGlobalRefresh } from "@/contexts/global-refresh-context";
 import { authenticatedRequestWithRecovery } from "@/lib/client-session-csrf";
 import { defaultAPIConfig } from "@/lib/default-config";
+import { parseDuplicatiServerUrl, type DuplicatiProtocol } from "@/lib/duplicati-transport";
 import type { ServerAddress } from "@/lib/types";
 
 const DEFAULT_MAX_LOG_LINES = 500;
@@ -37,21 +38,6 @@ const DEFAULT_MAX_LOG_LINES = 500;
 interface SetupServerModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-}
-
-function parseServerUrl(url: string): { hostname: string; port: string } | null {
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return null;
-    }
-    return {
-      hostname: parsed.hostname,
-      port: parsed.port || defaultAPIConfig.duplicatiPort.toString(),
-    };
-  } catch {
-    return null;
-  }
 }
 
 function defaultDuplistatusUrl(): string {
@@ -96,6 +82,7 @@ function SetupServerModal({ open, onOpenChange }: SetupServerModalProps) {
   const [selectedServerId, setSelectedServerId] = useState("new-server");
   const [hostname, setHostname] = useState("");
   const [port, setPort] = useState(defaultAPIConfig.duplicatiPort.toString());
+  const [protocol, setProtocol] = useState<DuplicatiProtocol>("https");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [duplistatusUrl, setDuplistatusUrl] = useState(defaultDuplistatusUrl);
@@ -105,6 +92,7 @@ function SetupServerModal({ open, onOpenChange }: SetupServerModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const selectedServer = serverAddresses.find((server) => server.id === selectedServerId);
+  const usingGateway = Boolean(selectedServer?.gatewayProfile);
   const usingStoredPassword = Boolean(
     selectedServerId !== "new-server" && selectedServer?.hasPassword && password.trim() === ""
   );
@@ -122,6 +110,7 @@ function SetupServerModal({ open, onOpenChange }: SetupServerModalProps) {
     setSelectedServerId("new-server");
     setHostname("");
     setPort(defaultAPIConfig.duplicatiPort.toString());
+    setProtocol("https");
     setShowPassword(false);
     setDuplistatusUrl(defaultDuplistatusUrl());
     setMaxLogLines(String(DEFAULT_MAX_LOG_LINES));
@@ -139,6 +128,7 @@ function SetupServerModal({ open, onOpenChange }: SetupServerModalProps) {
       const data = await response.json() as ServerAddress[];
       const validServers = (data || [])
         .filter((server) => {
+          if (server.gatewayProfile) return true;
           if (!server.server_url || server.server_url.trim() === "") {
             return false;
           }
@@ -202,13 +192,15 @@ function SetupServerModal({ open, onOpenChange }: SetupServerModalProps) {
     if (serverId === "new-server") {
       setHostname("");
       setPort(defaultAPIConfig.duplicatiPort.toString());
+      setProtocol("https");
       return;
     }
     const server = serverAddresses.find((entry) => entry.id === serverId);
-    const parsed = server ? parseServerUrl(server.server_url) : null;
+    const parsed = server ? parseDuplicatiServerUrl(server.server_url) : null;
     if (parsed) {
       setHostname(parsed.hostname);
-      setPort(parsed.port);
+      setPort(String(parsed.port));
+      setProtocol(parsed.protocol);
     }
   };
 
@@ -299,7 +291,7 @@ function SetupServerModal({ open, onOpenChange }: SetupServerModalProps) {
       });
       return;
     }
-    if (selectedServerId !== "new-server" && !usingStoredPassword && !password.trim() && !selectedServer?.hasPassword) {
+    if (selectedServerId !== "new-server" && !usingGateway && !usingStoredPassword && !password.trim() && !selectedServer?.hasPassword) {
       toast({
         title: t("Error"),
         description: t("Please enter a password"),
@@ -324,7 +316,10 @@ function SetupServerModal({ open, onOpenChange }: SetupServerModalProps) {
         duplistatusUrl: duplistatusUrl.trim(),
         maxLogLines: parsedMaxLogLines,
       };
-      if (selectedServerId !== "new-server") {
+      if (usingGateway) {
+        requestBody.serverId = selectedServerId;
+      } else if (selectedServerId !== "new-server") {
+        requestBody.protocol = protocol;
         requestBody.serverId = selectedServerId;
         if (hostname.trim()) {
           requestBody.hostname = hostname.trim();
@@ -334,6 +329,7 @@ function SetupServerModal({ open, onOpenChange }: SetupServerModalProps) {
           requestBody.password = password;
         }
       } else {
+        requestBody.protocol = protocol;
         requestBody.hostname = hostname.trim();
         requestBody.port = Number.parseInt(port, 10) || defaultAPIConfig.duplicatiPort;
         requestBody.password = password;
@@ -446,6 +442,10 @@ function SetupServerModal({ open, onOpenChange }: SetupServerModalProps) {
               </SelectContent>
             </Select>
           </div>
+          {usingGateway ? (
+            <p className="text-sm text-muted-foreground">{t("Using the configured gateway mTLS identity.")}</p>
+          ) : (
+            <>
           <div className="grid gap-1.5">
             <Label htmlFor="setup-hostname" className="flex items-center gap-2">
               <ColoredIcon icon={Globe} color="blue" size="sm" />
@@ -458,6 +458,23 @@ function SetupServerModal({ open, onOpenChange }: SetupServerModalProps) {
               placeholder={t("name or IP")}
               disabled={isSubmitting}
             />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="setup-protocol">{t("Connection protocol")}</Label>
+            <Select
+              value={protocol}
+              onValueChange={(value) => setProtocol(value === "http" ? "http" : "https")}
+              disabled={isSubmitting}
+            >
+              <SelectTrigger id="setup-protocol"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="https">HTTPS</SelectItem>
+                <SelectItem value="http">HTTP</SelectItem>
+              </SelectContent>
+            </Select>
+            {protocol === "http" && (
+              <p className="text-xs text-muted-foreground">{t("HTTP sends the password without TLS encryption.")}</p>
+            )}
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="setup-port" className="flex items-center gap-2">
@@ -502,6 +519,8 @@ function SetupServerModal({ open, onOpenChange }: SetupServerModalProps) {
               {t("Password missing or lost?")}
             </a>
           </div>
+            </>
+          )}
           <div className="grid gap-1.5">
             <Label htmlFor="setup-duplistatus-url">{t("Duplistatus URL")}</Label>
             <Input

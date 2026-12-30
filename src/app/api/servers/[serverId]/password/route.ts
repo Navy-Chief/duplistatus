@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { setServerPassword } from '@/lib/secrets';
+import { getGatewayProfileId } from '@/lib/duplicati-gateway-profile';
 import { withCSRF } from '@/lib/csrf-middleware';
 import { getSessionIdFromRequest, validateSession, generateCSRFToken } from '@/lib/session-csrf';
 import { requireAdmin } from '@/lib/auth-middleware';
@@ -44,6 +45,9 @@ export const PATCH = withCSRF(requireAdmin(async (
       );
     }
 
+    if (await getGatewayProfileId(serverId)) {
+      return NextResponse.json({ error: 'Passwords are unavailable for gateway authentication.' }, { status: 400 });
+    }
     // Set the server password
     const success = setServerPassword(serverId, password);
 

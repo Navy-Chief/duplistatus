@@ -1,11 +1,11 @@
 #!/usr/bin/env tsx
 
 import Database from 'better-sqlite3';
-import { DatabaseMigrator } from '../src/lib/db-migrations';
+import { DatabaseMigrator, LATEST_SCHEMA_VERSION } from '../src/lib/db-migrations';
 import * as fs from 'fs';
 import * as path from 'path';
 
-// Required tables after migration to version 4.2
+// Required tables after migration to the current schema
 const REQUIRED_TABLES = [
   'servers',
   'backups',
@@ -15,19 +15,27 @@ const REQUIRED_TABLES = [
   'audit_log',
   'api_keys',
   'daily_summary_deliveries',
+  'oidc_identities',
+  'oidc_transactions',
+  'oidc_consumed_codes',
+  'oidc_link_requests',
   'db_version'
 ];
 
 // Required columns for each table (key columns only)
 const REQUIRED_COLUMNS: Record<string, string[]> = {
-  servers: ['id', 'name', 'server_url', 'server_password'],
+  servers: ['id', 'name', 'server_url', 'server_password', 'gateway_profile'],
   backups: ['id', 'server_id', 'backup_name', 'backup_id'],
   users: ['id', 'username', 'password_hash', 'is_admin'],
-  sessions: ['id', 'user_id', 'expires_at'],
+  sessions: ['id', 'user_id', 'expires_at', 'auth_method'],
   audit_log: ['id', 'timestamp', 'action', 'status'],
   configurations: ['key', 'value'],
   api_keys: ['id', 'name', 'key_hash', 'key_prefix', 'key_suffix', 'scope'],
   daily_summary_deliveries: ['id', 'occurrence_key', 'channel', 'state', 'payload_json'],
+  oidc_identities: ['issuer', 'subject', 'user_id'],
+  oidc_transactions: ['state_hash', 'browser_hash', 'config_hash', 'encrypted_payload', 'expires_at'],
+  oidc_consumed_codes: ['code_hash', 'expires_at'],
+  oidc_link_requests: ['id', 'user_id', 'issuer', 'subject', 'expires_at'],
   db_version: ['version', 'applied_at']
 };
 
@@ -53,8 +61,8 @@ function validateDatabase(db: Database.Database): ValidationResult {
     if (!versionResult) {
       result.errors.push('db_version table exists but contains no version record');
       result.success = false;
-    } else if (versionResult.version !== '4.2') {
-      result.errors.push(`Expected version 4.2, but found ${versionResult.version}`);
+    } else if (versionResult.version !== LATEST_SCHEMA_VERSION) {
+      result.errors.push(`Expected version ${LATEST_SCHEMA_VERSION}, but found ${versionResult.version}`);
       result.success = false;
     } else {
       console.log(`  ✓ Database version: ${versionResult.version}`);

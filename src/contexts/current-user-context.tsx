@@ -18,6 +18,7 @@ export interface CurrentUser {
   username: string;
   isAdmin: boolean;
   mustChangePassword?: boolean;
+  authMethod?: "local" | "oidc";
 }
 
 interface AuthMeResult {

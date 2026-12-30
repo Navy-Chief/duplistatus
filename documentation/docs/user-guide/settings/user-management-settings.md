@@ -83,3 +83,24 @@ If you've lost your admin password or been locked out of your account, you can r
 If the browser shows **Access denied** (HTTP 403) before the login form, recover with [Locked Out by IP Allowlist](../troubleshooting.md#locked-out-by-ip-allowlist) instead.
 
 
+
+## Single sign-on {/* #single-sign-on */}
+
+Open **Single sign-on** from the user menu or Settings sidebar. OpenID Connect is optional and disabled by default.
+
+### Administrator setup
+
+1. Configure the deployment-owned OpenID Connect profile and private client secret as described in [Environment Variables](../../installation/environment-variables.md#optional-openid-connect-authentication).
+2. Open **Settings** → **Single sign-on**, review the issuer, client ID, callback URL, signing algorithm and session lifetime, then enable single sign-on.
+3. Review verified **Pending requests**. Confirm the local account and the identity provider's issuer and subject identifier before approving a request. Use **Reject** to decline the specific request, or **Revoke association** to remove an approved identity.
+
+Keep at least one independent local administrator. A provider outage does not prevent local password login, administrative revocation, or disabling single sign-on. Disabling it ends single sign-on sessions and cancels pending requests.
+
+### Associate your account
+
+1. Sign in with your existing duplistatus username and password.
+2. Open **Settings** → **Single sign-on**. Enter your current local password and select **Request identity association**.
+3. Authenticate at the identity provider and return to duplistatus. The verified identity awaits administrator approval for up to 15 minutes.
+4. Refresh **Single sign-on** to check the association status. Once approved, you can log out and use **Sign in with single sign-on** on the login page. Your existing duplistatus permissions apply.
+
+Single sign-on sessions require the current local password for self-service local password changes. **Logout** ends your duplistatus session. Your identity provider session may remain active and is managed by that provider.

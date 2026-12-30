@@ -31,6 +31,7 @@ export interface ServerWithBackup {
   groupId?: string | null;
   groupName?: string | null;
   hasPassword: boolean;
+  gatewayProfile?: string | null;
   expectedBackupDate?: string; // Calculated next expected backup date
   lastBackupDate?: string; // Last actual backup received
 }

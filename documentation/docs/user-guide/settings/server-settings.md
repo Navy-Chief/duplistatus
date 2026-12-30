@@ -8,13 +8,30 @@ Administrators can also click [**Set up new server**](#set-up-new-server), besid
 
 ![server settings](../../assets/screen-settings-server.png)
 
+## Gateway authentication
+
+Administrators can choose a deployment-configured gateway mTLS profile for an existing server that has
+reported its stable machine ID. Profiles contain a dedicated HTTPS API origin and a client identity
+mounted read-only in the application container. The **Web Interface Address (URL)** remains the browser
+management address. Selecting and saving gateway authentication removes the stored native Duplicati password.
+Switch back to native password authentication and configure a password again if required.
+
+The gateway mode supports connection testing, collection (999 historical log entries per job), and schedule
+synchronization, JSON export and automatic server setup when permitted by the gateway. Native password entry is unnecessary while gateway authentication is active.
+The gateway enforces its own path and method policy and injects its upstream credential.
+HTTPS is mandatory for gateway authentication in either global HTTPS policy mode.
+
+## Duplicati connection security
+
+Administrators can enable **Require HTTPS for Duplicati Connections**. The setting is global, saved immediately, and disabled by default. When disabled, explicitly configured HTTP and HTTPS addresses are supported. When enabled, collection, schedule synchronization, automatic setup, and connection tests reject HTTP before contacting Duplicati, including previously saved HTTP addresses. Update those addresses to HTTPS before connecting. HTTPS certificate and hostname verification, redirect rejection, and the absence of automatic protocol fallback apply in both modes. This setting controls outbound connections from duplistatus to Duplicati.
+
 | Setting                         | Description                                                                                                                                                                                  |
 |:--------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Server Name**                 | The server name configured in Duplicati. A <IIcon2 icon="lucide:key-round" color="#42A5F5"/> icon appears when a password is set for the server. The name comes from the `--machine-name` reported in backup logs and is updated whenever it changes in Duplicati; [collecting backup logs](../collect-backup-logs.md#how-the-collection-process-works) does not rename an existing server. If two servers report the same name, the later one is stored with a numbered suffix (for example, `oc-micro (2)`). To change how a server is displayed, set an **Alias**. |
 | **Alias**                       | A friendly, human-readable name for the server. Hovering over an alias shows the server name. Where it helps to avoid confusion, both are shown as **Alias (Server Name)**.                     |
 | **Note**                        | Free text describing the server, such as its purpose or location. When set, it is displayed next to the server name or alias.                                                               |
 | **Version**                     | The Duplicati version from the latest backup log, with the same colour and tooltip as on the [dashboard](../dashboard.md#duplicati-server-version). Muted text means the version is current or unknown; yellow means it is outdated. |
-| **Web Interface Address (URL)** | The URL of the Duplicati server's web interface. Both `HTTP` and `HTTPS` URLs are supported.                                                                                                 |
+| **Web Interface Address (URL)** | The URL of the Duplicati server's web interface. HTTPS is supported; HTTP is available when the global HTTPS requirement is disabled.                                                                                                 |
 | **Status**                      | The result of the last connection test or backup log collection.                                                                                                                             |
 | **Actions**                     | Test the connection, open the Duplicati interface, collect backup logs, or set a password. See [Available Actions for each server](#available-actions-for-each-server).                       |
 
@@ -35,7 +52,7 @@ Administrators can connect **duplistatus** to a Duplicati server directly from t
 
 1. In **Select Server**, keep **+ New Server**, or choose a registered server to update its reporting settings.
 2. Enter the Duplicati **Hostname** (name or IP address) and **Port** (default `8200`).
-3. Enter the Duplicati **Password**. For a registered server that already has a stored password, leave this field empty unless the password has changed.
+3. Select the **Connection protocol** (HTTPS by default for new servers) and confirm the port. Enter the Duplicati **Password**. For a registered server that already has a stored password, leave this field empty unless the password has changed.
 4. Check the **Duplistatus URL**. It defaults to the `/api/upload` address of this **duplistatus** server, and Duplicati must be able to reach it. If [API keys](api-keys-settings.md) are required, append `?api_key=` followed by an upload-scope key.
 5. Optionally, change **Max log lines** (default `500`). Enter `0` for no limit.
 6. Keep **Collect backup logs now** turned on to import the existing backup history straight away.
@@ -68,7 +85,7 @@ For security, you can only:
 - Set a new password for the server
 - Remove (delete) the existing password
 
-The password is stored encrypted in the database and is never shown in the user interface.
+The password is stored encrypted in the database and is never shown in the user interface. For HTTPS connections, duplistatus requires a valid certificate and hostname. The saved URL scheme is used for collection, schedule synchronization, and connection tests. HTTP remains available when explicitly configured; it sends credentials without TLS encryption.
 :::
 
 <br/>

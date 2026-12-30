@@ -9,6 +9,7 @@ interface ServerRow {
   id: string;
   name: string;
   server_url: string;
+  gateway_profile?: string | null;
 }
 
 export const GET = withCSRF(async (
@@ -42,7 +43,8 @@ export const GET = withCSRF(async (
 
     return NextResponse.json({ 
       serverId,
-      server_url: server.server_url || ''
+      server_url: server.server_url || '',
+      gatewayProfile: server.gateway_profile ?? null
     });
   } catch (error) {
     console.error('Error fetching server server URL:', error instanceof Error ? error.message : String(error));

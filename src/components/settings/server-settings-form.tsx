@@ -285,7 +285,8 @@ export function ServerSettingsForm({ serverAddresses }: ServerSettingsFormProps)
   };
 
   const testConnection = async (serverId: string, serverUrl: string) => {
-    if (!serverUrl || serverUrl.trim() === '') {
+    const gateway = connections.find(conn => conn.id === serverId)?.gatewayProfile;
+    if (!gateway && (!serverUrl || serverUrl.trim() === '')) {
       toast({
         title: t("Error"),
         description: t("Please enter a server URL to test"),
@@ -295,7 +296,7 @@ export function ServerSettingsForm({ serverAddresses }: ServerSettingsFormProps)
       return;
     }
 
-    if (!isValidUrl(serverUrl)) {
+    if (!gateway && !isValidUrl(serverUrl)) {
       toast({
         title: t("Error"),
         description: t("Please enter a valid URL"),
@@ -316,7 +317,7 @@ export function ServerSettingsForm({ serverAddresses }: ServerSettingsFormProps)
     try {
       const response = await authenticatedRequestWithRecovery('/api/servers/test-connection', {
         method: 'POST',
-        body: JSON.stringify({ server_url: serverUrl }),
+        body: JSON.stringify(gateway ? { serverId } : { server_url: serverUrl }),
       });
 
       const result = await response.json();
@@ -367,7 +368,7 @@ export function ServerSettingsForm({ serverAddresses }: ServerSettingsFormProps)
   const handleTestAllConnections = async () => {
     setIsTestingAll(true);
     try {
-      const connectionsWithUrls = connections.filter(conn => conn.server_url && conn.server_url.trim() !== '');
+      const connectionsWithUrls = connections.filter(conn => conn.gatewayProfile || (conn.server_url && conn.server_url.trim() !== ''));
       
       if (connectionsWithUrls.length === 0) {
         toast({
@@ -381,7 +382,7 @@ export function ServerSettingsForm({ serverAddresses }: ServerSettingsFormProps)
 
       // Set status to testing for all servers with server_url, and unknown for others
       setConnections(prev => prev.map(conn => {
-        if (conn.server_url && conn.server_url.trim() !== '') {
+        if (conn.gatewayProfile || (conn.server_url && conn.server_url.trim() !== '')) {
           return { ...conn, connectionStatus: 'testing' as ConnectionStatus };
         }
         return { ...conn, connectionStatus: 'unknown' as ConnectionStatus };
@@ -395,7 +396,7 @@ export function ServerSettingsForm({ serverAddresses }: ServerSettingsFormProps)
         try {
           const response = await authenticatedRequestWithRecovery('/api/servers/test-connection', {
             method: 'POST',
-            body: JSON.stringify({ server_url: connection.server_url }),
+            body: JSON.stringify(connection.gatewayProfile ? { serverId: connection.id } : { server_url: connection.server_url }),
           });
 
           const result = await response.json();
@@ -1022,7 +1023,7 @@ export function ServerSettingsForm({ serverAddresses }: ServerSettingsFormProps)
                           variant="outline"
                           size="sm"
                           onClick={() => testConnection(connection.id, connection.server_url)}
-                          disabled={!connection.server_url || !isValidUrl(connection.server_url)}
+                          disabled={!connection.gatewayProfile && (!connection.server_url || !isValidUrl(connection.server_url))}
                           className="px-2"
                         >
                           <Play className="h-3 w-3" />
@@ -1044,8 +1045,8 @@ export function ServerSettingsForm({ serverAddresses }: ServerSettingsFormProps)
                           size="sm"
                           variant="outline"
                           showText={false}
-                          autoCollect={Boolean(connection.hasPassword && connection.server_url && connection.server_url.trim() !== '')}
-                          disabled={!connection.hasPassword}
+                          autoCollect={Boolean(connection.gatewayProfile || (connection.hasPassword && connection.server_url && connection.server_url.trim() !== ''))}
+                          disabled={!connection.gatewayProfile && !connection.hasPassword}
                         />
                         <Button
                           type="button"
@@ -1053,6 +1054,7 @@ export function ServerSettingsForm({ serverAddresses }: ServerSettingsFormProps)
                           size="sm"
                           onClick={() => handlePasswordButtonClick(connection.id, connection.name)}
                           className="px-2"
+                          disabled={Boolean(connection.gatewayProfile)}
                           title={t("Change Password")}
                         >
                           <RectangleEllipsis className="h-3 w-3" />
@@ -1203,7 +1205,7 @@ export function ServerSettingsForm({ serverAddresses }: ServerSettingsFormProps)
                         variant="outline"
                         size="sm"
                         onClick={() => testConnection(connection.id, connection.server_url)}
-                        disabled={!connection.server_url || !isValidUrl(connection.server_url)}
+                        disabled={!connection.gatewayProfile && (!connection.server_url || !isValidUrl(connection.server_url))}
                         className="w-full text-blue-600 hover:text-blue-700"
                       >
                         <Play className="h-3 w-3 mr-1" />
@@ -1214,6 +1216,7 @@ export function ServerSettingsForm({ serverAddresses }: ServerSettingsFormProps)
                         variant="outline"
                         size="sm"
                         onClick={() => handlePasswordButtonClick(connection.id, connection.name)}
+                        disabled={Boolean(connection.gatewayProfile)}
                         className="w-full"
                       >
                         <RectangleEllipsis className="h-3 w-3 mr-1" />
@@ -1236,9 +1239,9 @@ export function ServerSettingsForm({ serverAddresses }: ServerSettingsFormProps)
                         size="sm"
                         variant="outline"
                         showText={true}
-                        autoCollect={Boolean(connection.hasPassword && connection.server_url && connection.server_url.trim() !== '')}
+                        autoCollect={Boolean(connection.gatewayProfile || (connection.hasPassword && connection.server_url && connection.server_url.trim() !== ''))}
                         className="w-full"
-                        disabled={!connection.hasPassword}
+                        disabled={!connection.gatewayProfile && !connection.hasPassword}
                       />
                     </div>
                   </div>
@@ -1266,7 +1269,7 @@ export function ServerSettingsForm({ serverAddresses }: ServerSettingsFormProps)
             <Button
               onClick={handleTestAllConnections}
               variant="outline"
-              disabled={isTestingAll || hasChanges || connections.filter(conn => conn.server_url && conn.server_url.trim() !== '').length === 0}
+              disabled={isTestingAll || hasChanges || connections.filter(conn => conn.gatewayProfile || (conn.server_url && conn.server_url.trim() !== '')).length === 0}
             >
               {isTestingAll ? (
                 <>

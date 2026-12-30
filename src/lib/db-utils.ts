@@ -791,6 +791,7 @@ interface ServerRow {
   note: string;
   group_id?: string | null;
   group_name?: string | null;
+  gateway_profile?: string | null;
 }
 
 export function setUserServerAccess(
@@ -862,6 +863,7 @@ export function getAllServerAddresses(access?: ServerAccess) {
         groupId: server.group_id ?? null,
         groupName: server.group_name ?? null,
         hasPassword: Boolean(server.has_password),
+        gatewayProfile: server.gateway_profile ?? null,
         duplicatiVersion: compareServerVersionToCache(latestBackup?.backend_version ?? null, versionCache),
       };
     });
@@ -1344,6 +1346,7 @@ export async function getServersSummary(
         alias: string;
         note: string;
         has_password: number;
+        gateway_profile?: string | null;
         backup_name: string;
         last_backup_date: string | null;
         last_backup_id: string | null;
@@ -1382,6 +1385,7 @@ export async function getServersSummary(
         groupId: string | null;
         groupName: string | null;
         hasPassword: boolean;
+        gatewayProfile?: string | null;
         backupInfo: Array<{
           name: string;
           lastBackupDate: string;
@@ -1440,6 +1444,7 @@ export async function getServersSummary(
             groupId: row.group_id ?? null,
             groupName: row.group_name ?? null,
             hasPassword: Boolean(row.has_password),
+            gatewayProfile: row.gateway_profile ?? null,
             backupInfo: [],
             totalBackupCount: 0,
             totalStorageSize: 0,
@@ -1924,6 +1929,7 @@ export async function mergeServers(
         alias: string;
         note: string;
         has_password: number;
+        gateway_profile?: string | null;
       } | undefined;
       
       if (!targetServer) {
@@ -1984,7 +1990,10 @@ export async function mergeServers(
           //   Copy the encrypted password directly without decrypting/re-encrypting
           const targetPassword = targetServerPassword?.server_password || '';
           const oldPassword = oldServerPassword?.server_password || '';
-          const mergedPassword = (targetPassword && targetPassword.trim() !== '') ? targetPassword : oldPassword;
+          // The surviving server retains its origin-bound gateway profile; a merged
+          // native password must never be stored on a gateway-authenticated server.
+          const mergedPassword = targetServer.gateway_profile ? ''
+            : (targetPassword && targetPassword.trim() !== '') ? targetPassword : oldPassword;
           
           // - Alias/Note/Server URL: use non-empty field, if both are non-empty, prefer newest (target)
           const targetAlias = (targetServer.alias || '').trim();
@@ -3021,7 +3030,7 @@ export async function getOverdueBackupsForServer(serverIdentifier: string): Prom
 // Function to get all server and their respective backup names
 export function getServersBackupNames(access?: ServerAccess) {
   return withDb(() => safeDbOperation(() => {
-    const results = dbOps.getServersBackupNames.all() as Array<{ server_id: string; server_name: string; backup_name: string; server_url: string; alias: string; note: string; group_id: string | null; group_name: string | null; has_password: number }>;
+    const results = dbOps.getServersBackupNames.all() as Array<{ server_id: string; server_name: string; backup_name: string; server_url: string; alias: string; note: string; group_id: string | null; group_name: string | null; has_password: number; gateway_profile?: string | null }>;
     const visibleResults = !access || access.unrestricted
       ? results
       : results.filter((row) => access.serverIds.has(row.server_id));
@@ -3035,7 +3044,8 @@ export function getServersBackupNames(access?: ServerAccess) {
       note: row.note || '',
       groupId: row.group_id ?? null,
       groupName: row.group_name ?? null,
-      hasPassword: Boolean(row.has_password)
+      hasPassword: Boolean(row.has_password),
+      gatewayProfile: row.gateway_profile ?? null
     }));
   }, 'getServersBackupNames', []));
 }

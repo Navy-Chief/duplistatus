@@ -1,6 +1,8 @@
 import https from 'https';
 import http from 'http';
+import { isDuplicatiHttpsRequired } from '@/lib/duplicati-transport-policy';
 import { defaultAPIConfig } from '@/lib/default-config';
+import { isDuplicatiProtocol, type DuplicatiProtocol } from '@/lib/duplicati-transport';
 import {
   compareVersionNumbers,
   parseDuplicatiVersion,
@@ -22,7 +24,6 @@ export interface DuplicatiRequestOptions {
   headers?: Record<string, string>;
   body?: string;
   timeout?: number;
-  agent?: https.Agent;
 }
 
 export interface DuplicatiRequestResponse {
@@ -35,7 +36,8 @@ export interface DuplicatiRequestResponse {
 export interface DuplicatiConnection {
   baseUrl: string;
   requestOptions: DuplicatiRequestOptions;
-  protocol: string;
+  protocol: DuplicatiProtocol;
+  request?: (path: string, options?: DuplicatiRequestOptions) => Promise<DuplicatiRequestResponse>;
 }
 
 export interface DuplicatiSystemInfo extends DuplicatiSystemInfoIdentity {
@@ -217,134 +219,135 @@ export function buildDuplicatiOnboardingSettingsPatch(
   return patch;
 }
 
+function connectionError(error: unknown): Error {
+  const code = error instanceof Error && 'code' in error && typeof error.code === 'string'
+    && /^[A-Z0-9_]+$/.test(error.code) ? error.code : 'REQUEST_FAILED';
+  if (/CERT|SELF_SIGNED|UNABLE_TO_VERIFY|UNABLE_TO_GET_ISSUER/.test(code)) {
+    return new Error(`TLS certificate verification failed (${code}). Check the certificate, hostname and trusted CA.`);
+  }
+  return new Error(`Duplicati connection failed (${code}).`);
+}
+
 export async function makeDuplicatiRequest(
   url: string,
-  options: DuplicatiRequestOptions
+  options: DuplicatiRequestOptions,
+  clientIdentity?: { cert: Buffer; key: Buffer }
 ): Promise<DuplicatiRequestResponse> {
-  const { timeout = defaultAPIConfig.requestTimeout, ...requestOptions } = options;
+  const endpoint = new URL(url);
+  if (!isDuplicatiProtocol(endpoint.protocol.slice(0, -1)) || endpoint.username || endpoint.password) {
+    throw new Error('Invalid Duplicati server URL');
+  }
+  const { timeout = defaultAPIConfig.requestTimeout, body, ...requestOptions } = options;
+  const secure = endpoint.protocol === 'https:';
+  if (!secure && (clientIdentity || await isDuplicatiHttpsRequired())) {
+    throw new Error('HTTPS is required for Duplicati connections. Configure an HTTPS server URL.');
+  }
 
   return new Promise((resolve, reject) => {
-    const protocol = url.startsWith('https') ? https : http;
+    const onResponse = (res: http.IncomingMessage) => {
+      res.on('error', (error) => {
+        clearTimeout(connectTimer);
+        reject(connectionError(error));
+      });
+      const status = res.statusCode ?? 500;
+      if (status >= 300 && status < 400) {
+        clearTimeout(connectTimer);
+        res.destroy();
+        reject(new Error(`Duplicati server redirected the request (HTTP ${status}). Configure the final server URL.`));
+        return;
+      }
 
-    const req = protocol.request(url, requestOptions, (res) => {
       let data = '';
       res.on('data', (chunk) => {
         data += chunk;
       });
       res.on('end', () => {
         clearTimeout(connectTimer);
-        const statusCode = res.statusCode ?? 500;
         const trimmed = data.trim();
         let parsedData: unknown = null;
         if (trimmed !== '') {
           try {
             parsedData = JSON.parse(trimmed);
-          } catch (error) {
-            if (statusCode >= 200 && statusCode < 300) {
-              parsedData = trimmed;
-            } else {
-              reject(error);
-              return;
-            }
+          } catch {
+            parsedData = trimmed;
           }
         }
         resolve({
-          ok: statusCode >= 200 && statusCode < 300,
-          status: statusCode,
-          statusText: res.statusMessage ?? 'Unknown status',
+          ok: status >= 200 && status < 300,
+          status,
+          statusText: http.STATUS_CODES[status] ?? 'Unknown status',
           json: async () => parsedData,
         });
       });
-    });
+    };
+
+    // Node verifies the certificate chain and hostname, including explicitly trusted
+    // private roots via NODE_EXTRA_CA_CERTS. Never inherit a TLS-disable override.
+    const req = secure
+      ? https.request(endpoint, { ...requestOptions, ...clientIdentity, ...(clientIdentity ? { agent: false } : {}), rejectUnauthorized: true }, onResponse)
+      : http.request(endpoint, requestOptions, onResponse);
 
     const connectTimer = setTimeout(() => {
-      req.destroy(new Error(`Connection timed out after ${timeout}ms`));
+      req.destroy(Object.assign(new Error('Connection timed out'), { code: 'ETIMEDOUT' }));
     }, timeout);
 
     req.on('socket', (socket) => {
-      socket.once('connect', () => clearTimeout(connectTimer));
+      if (!socket.connecting) {
+        clearTimeout(connectTimer);
+      } else {
+        socket.once(secure ? 'secureConnect' : 'connect', () => clearTimeout(connectTimer));
+      }
     });
 
     req.setTimeout(timeout, () => {
-      req.destroy(new Error(`Idle timeout after ${timeout}ms`));
+      req.destroy(Object.assign(new Error('Idle timeout'), { code: 'ETIMEDOUT' }));
     });
 
-    req.on('error', reject);
+    req.on('error', (error) => {
+      clearTimeout(connectTimer);
+      reject(connectionError(error));
+    });
 
-    if (options.body) {
-      req.write(options.body);
+    if (body) {
+      req.write(body);
     }
     req.end();
   });
 }
 
-export async function detectProtocolAndConnect(
+export function createDuplicatiConnection(
   hostname: string,
   port: number,
-  password: string
-): Promise<DuplicatiConnection> {
-  const loginBody = JSON.stringify({
-    Password: password,
-    RememberMe: true,
-  });
-
-  const attempts: Array<{
-    protocol: string;
-    baseUrl: string;
-    requestOptions: DuplicatiRequestOptions;
-  }> = [
-    {
-      protocol: 'https',
-      baseUrl: `https://${hostname}:${port}`,
-      requestOptions: {
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        agent: new https.Agent({
-          rejectUnauthorized: false,
-        }),
-      },
-    },
-    {
-      protocol: 'http',
-      baseUrl: `http://${hostname}:${port}`,
-      requestOptions: {
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-      },
-    },
-  ];
-
-  const errors: string[] = [];
-
-  for (const attempt of attempts) {
-    try {
-      const loginResponse = await makeDuplicatiRequest(`${attempt.baseUrl}${DUPLICATI_LOGIN_ENDPOINT}`, {
-        ...attempt.requestOptions,
-        method: 'POST',
-        body: loginBody,
-        timeout: defaultAPIConfig.requestTimeout,
-      });
-
-      if (loginResponse.ok || loginResponse.status === 401) {
-        return {
-          baseUrl: attempt.baseUrl,
-          requestOptions: attempt.requestOptions,
-          protocol: attempt.protocol,
-        };
-      }
-
-      errors.push(`${attempt.protocol.toUpperCase()}: ${loginResponse.statusText}`);
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : String(error);
-      errors.push(`${attempt.protocol.toUpperCase()}: ${errorMessage}`);
-    }
+  protocol: DuplicatiProtocol = 'https'
+): DuplicatiConnection {
+  if (!isDuplicatiProtocol(protocol) || typeof hostname !== 'string' || !hostname.trim()
+    || /[\s\/@?#]/.test(hostname) || hostname.includes('\\')) {
+    throw new Error('Invalid Duplicati server hostname or protocol');
+  }
+  const numericPort = Number(port);
+  if (!Number.isInteger(numericPort) || numericPort < 1 || numericPort > 65535) {
+    throw new Error('Invalid Duplicati server port');
   }
 
-  throw new Error(`Could not establish connection with any protocol. Attempts failed:\n${errors.join('\n')}`);
+  // URL.hostname includes brackets for an IPv6 literal. Also allow unbracketed input.
+  const host = hostname.includes(':') && !hostname.startsWith('[') ? `[${hostname}]` : hostname;
+  let baseUrl: string;
+  try {
+    baseUrl = new URL(`${protocol}://${host}:${numericPort}`).origin;
+  } catch {
+    throw new Error('Invalid Duplicati server hostname');
+  }
+
+  return {
+    baseUrl,
+    protocol,
+    requestOptions: {
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+    },
+  };
 }
 
 export async function loginToDuplicati(
@@ -361,7 +364,7 @@ export async function loginToDuplicati(
   });
 
   if (!loginResponse.ok) {
-    throw new Error(`Login failed: ${loginResponse.statusText}`);
+    throw new Error(`Login failed: ${loginResponse.status} ${loginResponse.statusText}`);
   }
 
   const loginData = await loginResponse.json();
@@ -396,7 +399,9 @@ export async function getDuplicatiSystemInfo(
   connection: DuplicatiConnection,
   authToken: string
 ): Promise<DuplicatiSystemInfo> {
-  const response = await makeDuplicatiRequest(`${connection.baseUrl}${DUPLICATI_SYSTEMINFO_ENDPOINT}`, {
+  const response = connection.request
+    ? await connection.request(DUPLICATI_SYSTEMINFO_ENDPOINT)
+    : await makeDuplicatiRequest(`${connection.baseUrl}${DUPLICATI_SYSTEMINFO_ENDPOINT}`, {
     ...authorizedOptions(connection, authToken),
   });
   if (!response.ok) {
@@ -409,7 +414,9 @@ export async function getDuplicatiServerSettings(
   connection: DuplicatiConnection,
   authToken: string
 ): Promise<DuplicatiServerSettings> {
-  const response = await makeDuplicatiRequest(`${connection.baseUrl}${DUPLICATI_SERVERSETTINGS_ENDPOINT}`, {
+  const response = connection.request
+    ? await connection.request(DUPLICATI_SERVERSETTINGS_ENDPOINT)
+    : await makeDuplicatiRequest(`${connection.baseUrl}${DUPLICATI_SERVERSETTINGS_ENDPOINT}`, {
     ...authorizedOptions(connection, authToken),
   });
   if (!response.ok) {
@@ -437,7 +444,9 @@ export async function patchDuplicatiServerSettings(
   authToken: string,
   patch: Record<string, string>
 ): Promise<void> {
-  const response = await makeDuplicatiRequest(`${connection.baseUrl}${DUPLICATI_SERVERSETTINGS_ENDPOINT}`, {
+  const response = connection.request
+    ? await connection.request(DUPLICATI_SERVERSETTINGS_ENDPOINT, { method: 'PATCH', body: JSON.stringify(patch) })
+    : await makeDuplicatiRequest(`${connection.baseUrl}${DUPLICATI_SERVERSETTINGS_ENDPOINT}`, {
     ...authorizedOptions(connection, authToken, {
       method: 'PATCH',
       body: JSON.stringify(patch),

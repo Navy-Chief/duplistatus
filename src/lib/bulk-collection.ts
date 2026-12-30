@@ -1,4 +1,5 @@
 import { ServerAddress } from '@/lib/types';
+import type { DuplicatiProtocol } from '@/lib/duplicati-transport';
 import { authenticatedRequestWithRecovery } from '@/lib/client-session-csrf';
 
 /**
@@ -58,6 +59,8 @@ export interface BulkCollectionOptions {
   
   /** Port for dynamic mode */
   dynamicPort?: string;
+  /** Explicit protocol for dynamic connections. Defaults to HTTPS. */
+  dynamicProtocol?: DuplicatiProtocol;
   
   /** Password for dynamic mode */
   dynamicPassword?: string;
@@ -94,10 +97,10 @@ export function getEligibleServers(
   }
   
   return servers.filter(server => 
-    server.hasPassword && 
+    server.gatewayProfile || (server.hasPassword &&
     server.server_url && 
     server.server_url.trim() !== '' &&
-    isValidUrl(server.server_url)
+    isValidUrl(server.server_url))
   );
 }
 
@@ -108,13 +111,14 @@ async function collectFromServer(
   server: ServerAddress,
   options: BulkCollectionOptions
 ): Promise<CollectionResult> {
-  const { dynamicMode, dynamicPort, dynamicPassword, downloadJson = false } = options;
+  const { dynamicMode, dynamicPort, dynamicProtocol = 'https', dynamicPassword, downloadJson = false } = options;
   
   try {
     // Choose request body based on mode
     const requestBody = dynamicMode ? {
       hostname: server.name,
       port: parseInt(dynamicPort || '8200'),
+      protocol: dynamicProtocol,
       password: dynamicPassword,
       downloadJson
     } : {

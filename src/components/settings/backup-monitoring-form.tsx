@@ -1167,7 +1167,7 @@ export function BackupMonitoringForm({ backupSettings }: BackupMonitoringFormPro
                               variant="ghost"
                               className={`text-xs transition-colors h-6 w-6 p-0 ${autoCollectingServers.has(server.id) ? 'cursor-wait' : ''} ${server.hasPassword ? 'text-blue-500 hover:text-blue-600' : 'hover:text-blue-500'}`}
                               showText={false}
-                              autoCollect={Boolean(server.hasPassword && server.server_url && server.server_url.trim() !== '')}
+                              autoCollect={Boolean(server.gatewayProfile || (server.hasPassword && server.server_url && server.server_url.trim() !== ''))}
                               onAutoCollectStart={() => handleAutoCollectStart(server.id)}
                               onAutoCollectEnd={() => handleAutoCollectEnd(server.id)}
                             />
@@ -1363,7 +1363,7 @@ export function BackupMonitoringForm({ backupSettings }: BackupMonitoringFormPro
                           variant="ghost"
                           className={`text-xs transition-colors h-6 w-6 p-0 ${autoCollectingServers.has(server.id) ? 'cursor-wait' : ''} ${server.hasPassword ? 'text-blue-500 hover:text-blue-600' : 'hover:text-blue-500'}`}
                           showText={false}
-                          autoCollect={Boolean(server.hasPassword && server.server_url && server.server_url.trim() !== '')}
+                          autoCollect={Boolean(server.gatewayProfile || (server.hasPassword && server.server_url && server.server_url.trim() !== ''))}
                           onAutoCollectStart={() => handleAutoCollectStart(server.id)}
                           onAutoCollectEnd={() => handleAutoCollectEnd(server.id)}
                         />
@@ -1531,6 +1531,7 @@ export function BackupMonitoringForm({ backupSettings }: BackupMonitoringFormPro
                           alias: server.alias,
                           note: server.note,
                           hasPassword: server.hasPassword,
+                          gatewayProfile: server.gatewayProfile,
                           backupName: server.backupName
                         });
                       }

@@ -17,6 +17,44 @@ import {
 } from './default-config';
 import { previousTemplatesMessages } from './previous-defaults';
 
+export const OIDC_SCHEMA = `
+  CREATE TABLE IF NOT EXISTS oidc_identities (
+    issuer TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    user_id TEXT NOT NULL UNIQUE,
+    PRIMARY KEY (issuer, subject),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
+  CREATE TABLE IF NOT EXISTS oidc_transactions (
+    state_hash TEXT PRIMARY KEY,
+    browser_hash TEXT NOT NULL,
+    session_hash TEXT,
+    config_hash TEXT NOT NULL,
+    generation TEXT NOT NULL,
+    encrypted_payload TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_oidc_transactions_expiry ON oidc_transactions(expires_at);
+  CREATE TABLE IF NOT EXISTS oidc_consumed_codes (
+    code_hash TEXT PRIMARY KEY,
+    expires_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_oidc_consumed_codes_expiry ON oidc_consumed_codes(expires_at);
+`;
+
+export const OIDC_ASSOCIATION_SCHEMA = `
+  CREATE TABLE IF NOT EXISTS oidc_link_requests (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+    issuer TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    config_hash TEXT NOT NULL,
+    generation TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_oidc_link_requests_expiry ON oidc_link_requests(expires_at);
+`;
+
 // Migration locking mechanism
 class MigrationLock {
   private lockFilePath: string;
@@ -1067,10 +1105,32 @@ const migrations: Migration[] = [
         db.exec('CREATE INDEX IF NOT EXISTS idx_api_keys_group_id ON api_keys(group_id)');
       }
     }
+  },
+  {
+    version: '4.6',
+    description: 'Add optional Duplicati gateway authentication profile',
+    up: (db: Database.Database) => {
+      addColumnIfMissing(db, 'servers', 'gateway_profile', 'gateway_profile TEXT');
+    }
+  },
+  {
+    version: '4.7',
+    description: 'Add OIDC identity associations and one-time authorization transactions',
+    up: (db: Database.Database) => {
+      addColumnIfMissing(db, 'sessions', 'auth_method', "auth_method TEXT NOT NULL DEFAULT 'local'");
+      db.exec(OIDC_SCHEMA);
+    }
+  },
+  {
+    version: '4.8',
+    description: 'Add verified OIDC account association requests',
+    up: (db: Database.Database) => {
+      db.exec(OIDC_ASSOCIATION_SCHEMA);
+    }
   }
 ];
 
-export const LATEST_SCHEMA_VERSION = '4.5';
+export const LATEST_SCHEMA_VERSION = '4.8';
 
 function addColumnIfMissing(
   db: Database.Database,

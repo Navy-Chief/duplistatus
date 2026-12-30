@@ -2,7 +2,7 @@
 import { useTranslation } from "react-i18next";
 import Link from 'next/link';
 import Image from 'next/image';
-import { LayoutDashboard, Settings, BookOpenText, LogOut, User, KeyRound, Users, ChevronDown, ArrowLeft, ScrollText, Languages } from 'lucide-react';
+import { LayoutDashboard, Settings, BookOpenText, LogOut, User, KeyRound, Users, ChevronDown, ArrowLeft, ScrollText, Languages, ShieldCheck } from 'lucide-react';
 import { BackupCollectMenu } from '@/components/backup-collect-menu';
 import { GlobalRefreshControls } from '@/components/global-refresh-controls';
 import { NotificationChannelAlertButton } from '@/components/notification-channel-alert-button';
@@ -24,6 +24,8 @@ import {
   DropdownMenuRadioItem,
 } from '@/components/ui/dropdown-menu';
 import { useState } from 'react';
+import { logoutCurrentSession } from '@/lib/client-session-csrf';
+import { useToast } from '@/components/ui/use-toast';
 import { ChangePasswordModal } from '@/components/change-password-modal';
 import { useCurrentUser } from '@/hooks/use-current-user';
 import { ServerFilterInput } from '@/components/ui/server-filter-input';
@@ -55,6 +57,7 @@ export function AppHeader() {
   const searchParams = useSearchParams();
   const locale = useLocale();
   const { t } = useTranslation();
+  const { toast } = useToast();
   const { showConnectivityError, hideConnectivityError } = useConnectivityError();
   const { serverFilter, setServerFilter } = useDashboardServerFilter();
   /** Home dashboard only — app routes are not locale-prefixed (language via cookie / i18n). */
@@ -85,24 +88,9 @@ export function AppHeader() {
 
   const handleLogout = async () => {
     try {
-      // Get CSRF token first
-      const csrfResponse = await fetch('/api/csrf');
-      const { token: csrfToken } = await csrfResponse.json();
-
-      const response = await fetch('/api/auth/logout', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-Token': csrfToken,
-        },
-        credentials: 'include',
-      });
-
-      if (response.ok) {
-        router.push(`/login`);
-      }
-    } catch (error) {
-      console.error('Logout error:', error);
+      await logoutCurrentSession(user?.authMethod === 'oidc' ? '/login?oidc=logged-out' : '/login');
+    } catch {
+      toast({ title: t("Could not sign out"), variant: 'destructive' });
     }
   };
 
@@ -205,6 +193,10 @@ export function AppHeader() {
                 <DropdownMenuItem onClick={() => setChangePasswordOpen(true)}>
                   <KeyRound className="h-4 w-4 mr-2" />
                   {t("Change Password")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => router.push("/settings?tab=oidc")}>
+                  <ShieldCheck className="h-4 w-4 mr-2" />
+                  {t("Single sign-on")}
                 </DropdownMenuItem>
                 {user.isAdmin && (
                   <>

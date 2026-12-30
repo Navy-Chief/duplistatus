@@ -15,7 +15,8 @@ import { Label } from '@/components/ui/label';
 import { TogglePasswordInput } from '@/components/ui/toggle-password-input';
 import { Check, X } from 'lucide-react';
 import { usePasswordPolicy } from '@/hooks/use-password-policy';
-import { useRefreshCurrentUser } from '@/hooks/use-current-user';
+import { logoutCurrentSession } from '@/lib/client-session-csrf';
+import { useRefreshCurrentUser, useCurrentUser } from '@/hooks/use-current-user';
 
 interface ChangePasswordModalProps {
   open: boolean;
@@ -49,6 +50,9 @@ export function ChangePasswordModal({ open, onOpenChange, required = false }: Ch
   const router = useRouter();
   const { t } = useTranslation();
   const refreshCurrentUser = useRefreshCurrentUser();
+  const user = useCurrentUser();
+  const requiresLocalPassword = user?.authMethod === "oidc";
+  const [currentPassword, setCurrentPassword] = useState("");
   const passwordPolicy = usePasswordPolicy();
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -62,6 +66,7 @@ export function ChangePasswordModal({ open, onOpenChange, required = false }: Ch
   const safeClearPasswords = () => {
     // Overwrite with random characters to clear from memory
     const randomStr = 'x'.repeat(Math.max(newPassword.length, confirmPassword.length, 100));
+    setCurrentPassword("");
     setNewPassword(randomStr);
     setConfirmPassword(randomStr);
     // Clear after overwrite
@@ -73,6 +78,7 @@ export function ChangePasswordModal({ open, onOpenChange, required = false }: Ch
 
   // Handle modal open/close - reset form when opening, clear passwords when closing
   useEffect(() => {
+    setCurrentPassword("");
     if (open) {
       // Reset form state when modal opens
       setNewPassword('');
@@ -158,6 +164,11 @@ export function ChangePasswordModal({ open, onOpenChange, required = false }: Ch
     setError('');
     setLoading(true);
 
+    if (requiresLocalPassword && !currentPassword) {
+      setError(t("Current password is required"));
+      setLoading(false);
+      return;
+    }
     if (!isPasswordValid) {
       setError(t("Please ensure all password requirements are met"));
       setLoading(false);
@@ -177,7 +188,8 @@ export function ChangePasswordModal({ open, onOpenChange, required = false }: Ch
         },
         credentials: 'include',
         body: JSON.stringify({ 
-          newPassword 
+          newPassword,
+          ...(requiresLocalPassword ? { currentPassword } : {})
         }),
       });
 
@@ -192,6 +204,8 @@ export function ChangePasswordModal({ open, onOpenChange, required = false }: Ch
               return t("New password does not meet policy requirements");
             case 'USER_NOT_FOUND':
               return t("User not found");
+            case 'CURRENT_PASSWORD_REQUIRED':
+              return t("Current password is required");
             case 'CURRENT_PASSWORD_INCORRECT':
               return t("Current password is incorrect");
             case 'NEW_PASSWORD_SAME_AS_CURRENT':
@@ -231,6 +245,27 @@ export function ChangePasswordModal({ open, onOpenChange, required = false }: Ch
     }
   };
 
+  if (requiresLocalPassword && required) {
+    return (
+      <Dialog open={open} onOpenChange={() => {}}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("Change Password")}</DialogTitle>
+            <DialogDescription>{t("Sign in with your local password to continue.")}</DialogDescription>
+          </DialogHeader>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <DialogFooter>
+            <Button disabled={loading} onClick={async () => {
+              setLoading(true);
+              try { await logoutCurrentSession('/login?oidc=local-required'); }
+              catch { setError(t("Could not sign out")); setLoading(false); }
+            }}>{t("Logout")}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog open={open} onOpenChange={required ? () => {} : handleOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
@@ -262,6 +297,13 @@ export function ChangePasswordModal({ open, onOpenChange, required = false }: Ch
             </div>
           )}
 
+          {requiresLocalPassword && (
+            <div className="space-y-2">
+              <Label htmlFor="current-password">{t("Current Password")}</Label>
+              <TogglePasswordInput id="current-password" value={currentPassword}
+                onChange={setCurrentPassword} disabled={loading || success} />
+            </div>
+          )}
           <div className="space-y-2">
             <Label htmlFor="new-password">{t("New Password")}</Label>
             <TogglePasswordInput
@@ -343,7 +385,7 @@ export function ChangePasswordModal({ open, onOpenChange, required = false }: Ch
             )}
             <Button
               type="submit"
-              disabled={!isPasswordValid || loading || success}
+              disabled={!isPasswordValid || (requiresLocalPassword && !currentPassword) || loading || success}
             >
               {loading ? t("Changing...") : success ? t("Success") : t("Change Password")}
             </Button>

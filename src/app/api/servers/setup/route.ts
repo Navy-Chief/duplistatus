@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getGatewayProfile, getGatewayProfileId } from '@/lib/duplicati-gateway-profile';
+import { createGatewayConnection } from '@/lib/duplicati-gateway-client';
 import { dbOps } from '@/lib/db';
 import { getServerInfoById, promoteProvisionalServerId } from '@/lib/db-utils';
 import { defaultAPIConfig } from '@/lib/default-config';
@@ -22,7 +24,7 @@ import {
 import {
   DEFAULT_ONBOARDING_MAX_LOG_LINES,
   buildDuplicatiOnboardingSettingsPatch,
-  detectProtocolAndConnect,
+  createDuplicatiConnection,
   getDuplicatiServerSettings,
   getDuplicatiSystemInfo,
   loginToDuplicati,
@@ -30,11 +32,13 @@ import {
   onboardingSettingsMatch,
   patchDuplicatiServerSettings,
 } from '@/lib/duplicati-client';
+import { isDuplicatiProtocol, parseDuplicatiServerUrl, type DuplicatiProtocol } from '@/lib/duplicati-transport';
 
 interface OnboardRequestBody {
   serverId?: unknown;
   hostname?: unknown;
   port?: unknown;
+  protocol?: unknown;
   password?: unknown;
   duplistatusUrl?: unknown;
   maxLogLines?: unknown;
@@ -70,23 +74,6 @@ function parseMaxLogLines(value: unknown): number | null {
   return parsed;
 }
 
-function parseServerUrl(serverUrl: string): { hostname: string; port: number } | null {
-  try {
-    const parsed = new URL(serverUrl);
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      return null;
-    }
-    return {
-      hostname: parsed.hostname,
-      port: parsed.port
-        ? Number.parseInt(parsed.port, 10)
-        : (parsed.protocol === 'https:' ? 443 : 80),
-    };
-  } catch {
-    return null;
-  }
-}
-
 function redactSettings(settings: Record<string, string>): Record<string, string> {
   const redacted: Record<string, string> = {};
   for (const [key, value] of Object.entries(settings)) {
@@ -106,6 +93,10 @@ export const POST = withCSRF(requireAdmin(async (request: NextRequest, authConte
     const passwordInput = asTrimmedString(body.password);
     const duplistatusUrlInput = asTrimmedString(body.duplistatusUrl);
     const port = parsePort(body.port);
+    const protocol = body.protocol;
+    if (protocol !== undefined && !isDuplicatiProtocol(protocol)) {
+      return NextResponse.json({ error: 'Protocol must be http or https', errorCode: 'INVALID_REQUEST' }, { status: 400 });
+    }
     const maxLogLines = parseMaxLogLines(body.maxLogLines);
 
     if (!duplistatusUrlInput) {
@@ -130,10 +121,41 @@ export const POST = withCSRF(requireAdmin(async (request: NextRequest, authConte
       return NextResponse.json({ error: 'Server not found' }, { status: 404 });
     }
 
+    let finalProtocol: DuplicatiProtocol = protocol ?? 'https';
     let finalHostname: string;
     let finalPort: number;
     let finalPassword: string;
 
+    const gateway = serverId ? await getGatewayProfile(serverId) : null;
+    if (gateway) {
+      if (body.hostname !== undefined || body.password !== undefined || body.protocol !== undefined || body.port !== undefined) {
+        return NextResponse.json({ error: 'Gateway connections use the configured server profile only.' }, { status: 400 });
+      }
+      const server = getServerInfoById(gateway.serverId);
+      if (!server) return NextResponse.json({ error: 'Server not found' }, { status: 404 });
+      serverIdForError = server.id;
+      serverNameForError = server.name;
+      const connection = createGatewayConnection(gateway);
+      const systemInfo = await getDuplicatiSystemInfo(connection, '');
+      const currentSettings = await getDuplicatiServerSettings(connection, '');
+      const detectedId = await resolveDuplicatiMachineId(systemInfo, async () => currentSettings);
+      if (detectedId && detectedId !== server.id) {
+        throw new Error('Gateway server identity does not match the registered server.');
+      }
+      const patch = buildDuplicatiOnboardingSettingsPatch({ uploadUrl, maxLogLines, systemInfo, currentSettings });
+      await patchDuplicatiServerSettings(connection, '', patch);
+      if (!onboardingSettingsMatch(await getDuplicatiServerSettings(connection, ''), patch)) {
+        throw new Error('Duplicati did not persist the reporting settings');
+      }
+      await AuditLogger.logServerOperation('server_setup', authContext.userId, authContext.username, server.id, {
+        serverName: server.name, serverUrl: gateway.apiUrl, duplistatusUrl: redactApiKeyFromUrl(uploadUrl),
+        maxLogLines, appliedSettings: redactSettings(patch),
+      }, getClientIpAddress(request), request.headers.get('user-agent') || 'unknown');
+      return NextResponse.json({
+        success: true, serverId: server.id, serverName: server.name, serverAlias: server.alias ?? '',
+        serverUrl: server.server_url, requireApiKey: isExternalApiKeyRequired(), appliedSettings: redactSettings(patch),
+      });
+    }
     if (serverId) {
       const serverInfo = getServerInfoById(serverId);
       if (!serverInfo) {
@@ -141,6 +163,8 @@ export const POST = withCSRF(requireAdmin(async (request: NextRequest, authConte
       }
       serverIdForError = serverId;
       serverNameForError = serverInfo.name;
+      const storedEndpoint = parseDuplicatiServerUrl(serverInfo.server_url);
+      finalProtocol = protocol ?? storedEndpoint?.protocol ?? 'https';
 
       if (hostnameInput && passwordInput) {
         finalHostname = hostnameInput;
@@ -175,12 +199,11 @@ export const POST = withCSRF(requireAdmin(async (request: NextRequest, authConte
           finalHostname = hostnameInput;
           finalPort = port;
         } else {
-          const parsed = parseServerUrl(serverInfo.server_url);
-          if (!parsed) {
+          if (!storedEndpoint) {
             return NextResponse.json({ error: 'Invalid server URL format', errorCode: 'INVALID_REQUEST' }, { status: 400 });
           }
-          finalHostname = parsed.hostname;
-          finalPort = parsed.port;
+          finalHostname = storedEndpoint.hostname;
+          finalPort = storedEndpoint.port;
         }
       }
     } else {
@@ -195,7 +218,7 @@ export const POST = withCSRF(requireAdmin(async (request: NextRequest, authConte
       finalPassword = passwordInput;
     }
 
-    const connection = await detectProtocolAndConnect(finalHostname, finalPort, finalPassword);
+    const connection = createDuplicatiConnection(finalHostname, finalPort, finalProtocol);
     const authToken = await loginToDuplicati(connection, finalPassword);
     const systemInfo = await getDuplicatiSystemInfo(connection, authToken);
     const currentSettings = await getDuplicatiServerSettings(connection, authToken);
@@ -243,6 +266,9 @@ export const POST = withCSRF(requireAdmin(async (request: NextRequest, authConte
     }
     serverIdForError = effectiveServerId;
 
+    if (await getGatewayProfileId(effectiveServerId)) {
+      return NextResponse.json({ error: 'Use the configured gateway authentication for this server.' }, { status: 400 });
+    }
     const patch = buildDuplicatiOnboardingSettingsPatch({
       uploadUrl,
       maxLogLines,

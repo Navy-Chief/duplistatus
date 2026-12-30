@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { dbOps, ensureDatabaseInitialized } from '@/lib/db';
+import { db, dbOps, ensureDatabaseInitialized } from '@/lib/db';
 import { verifyPassword, validatePassword, hashPassword } from '@/lib/auth';
 import { AuditLogger } from '@/lib/audit-logger';
 import { withCSRF } from '@/lib/csrf-middleware';
@@ -92,6 +92,12 @@ export const POST = withCSRF(requireAuth(async (request: NextRequest, authContex
         { error: 'User not found', errorCode: 'USER_NOT_FOUND' },
         { status: 404 }
       );
+    }
+
+    const session = db.prepare('SELECT auth_method FROM sessions WHERE id = ?')
+      .get(request.cookies.get('sessionId')?.value ?? '') as { auth_method: string } | undefined;
+    if (session?.auth_method === 'oidc' && (typeof currentPassword !== 'string' || !currentPassword || user.must_change_password)) {
+      return NextResponse.json({ error: 'Current password is required', errorCode: 'CURRENT_PASSWORD_REQUIRED' }, { status: 400 });
     }
 
     // If current password is provided, verify it (for non-forced changes)

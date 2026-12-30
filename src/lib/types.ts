@@ -94,6 +94,7 @@ export interface Server {
 }
 
 export interface ServerSummary {
+  gatewayProfile?: string | null;
   id: string;
   name: string;
   server_url: string;
@@ -420,6 +421,7 @@ export interface ServerAddress {
   groupId?: string | null;
   groupName?: string | null;
   hasPassword: boolean;
+  gatewayProfile?: string | null;
   duplicatiVersion?: DuplicatiVersionStatus;
 }
 

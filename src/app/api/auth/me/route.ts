@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { withCSRF } from '@/lib/csrf-middleware';
 import { getAuthContext } from '@/lib/auth-middleware';
 import { getStoredUserPreferences } from '@/lib/user-preferences-store';
+import { dbOps } from '@/lib/db';
 
 export const GET = withCSRF(async (request: NextRequest) => {
   try {
@@ -18,6 +19,7 @@ export const GET = withCSRF(async (request: NextRequest) => {
       );
     }
 
+    const session = dbOps.getSessionById.get(request.cookies.get('sessionId')?.value ?? '') as { auth_method: string } | undefined;
     return NextResponse.json({
       authenticated: true,
       user: {
@@ -25,6 +27,7 @@ export const GET = withCSRF(async (request: NextRequest) => {
         username: authContext.username,
         isAdmin: authContext.isAdmin,
         mustChangePassword: authContext.mustChangePassword,
+        authMethod: session?.auth_method === 'oidc' ? 'oidc' : 'local',
       },
       preferences: getStoredUserPreferences(authContext.userId),
     });

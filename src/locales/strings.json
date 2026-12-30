@@ -53,7 +53,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1035
+        "line": 1044
       }
     ]
   },
@@ -337,7 +337,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1287
+        "line": 1319
       }
     ]
   },
@@ -364,7 +364,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1067
+        "line": 1076
       }
     ]
   },
@@ -497,7 +497,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 523
+        "line": 542
       }
     ]
   },
@@ -526,11 +526,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 506
+        "line": 509
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 509
+        "line": 512
       }
     ]
   },
@@ -558,6 +558,20 @@
       {
         "file": "src/components/settings/ntfy-form.tsx",
         "line": 139
+      }
+    ]
+  },
+  "51360304": {
+    "source": "Issuer",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 80
+      },
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 264
       }
     ]
   },
@@ -806,7 +820,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 532
+        "line": 551
       }
     ]
   },
@@ -933,7 +947,7 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 290
+        "line": 320
       }
     ]
   },
@@ -1969,7 +1983,7 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 163
+        "line": 178
       }
     ]
   },
@@ -1996,7 +2010,7 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 165
+        "line": 180
       }
     ]
   },
@@ -2023,7 +2037,7 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 167
+        "line": 182
       }
     ]
   },
@@ -2050,7 +2064,7 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 169
+        "line": 184
       }
     ]
   },
@@ -2077,11 +2091,11 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 171
+        "line": 186
       },
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 200
+        "line": 214
       }
     ]
   },
@@ -2108,7 +2122,7 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 173
+        "line": 188
       }
     ]
   },
@@ -2135,11 +2149,11 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 201
+        "line": 216
       },
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 229
+        "line": 243
       }
     ]
   },
@@ -2166,7 +2180,7 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 242
+        "line": 257
       }
     ]
   },
@@ -2193,11 +2207,11 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 247
+        "line": 262
       },
       {
         "file": "src/app/login/page.tsx",
-        "line": 295
+        "line": 325
       }
     ]
   },
@@ -2224,7 +2238,45 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 248
+        "line": 263
+      }
+    ]
+  },
+  "1ea39ea9": {
+    "source": "Single sign-on failed. Try again or use your local password.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/app/login/page.tsx",
+        "line": 268
+      },
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 240
+      }
+    ]
+  },
+  "4fafee75": {
+    "source": "You have signed out of duplistatus. Your identity provider session may still be active.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/app/login/page.tsx",
+        "line": 273
+      }
+    ]
+  },
+  "73dca76b": {
+    "source": "Sign in with your local password to continue.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/app/login/page.tsx",
+        "line": 278
+      },
+      {
+        "file": "src/components/change-password-modal.tsx",
+        "line": 254
       }
     ]
   },
@@ -2251,7 +2303,7 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 259
+        "line": 289
       },
       {
         "file": "src/components/settings/audit-log-viewer.tsx",
@@ -2290,7 +2342,7 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 266
+        "line": 296
       }
     ]
   },
@@ -2317,15 +2369,15 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 273
+        "line": 303
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1184
+        "line": 1214
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 478
+        "line": 495
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -2356,7 +2408,7 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 278
+        "line": 308
       }
     ]
   },
@@ -2383,7 +2435,17 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 295
+        "line": 325
+      }
+    ]
+  },
+  "9f6ee899": {
+    "source": "Sign in with single sign-on",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/app/login/page.tsx",
+        "line": 336
       }
     ]
   },
@@ -2410,7 +2472,7 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 307
+        "line": 349
       }
     ]
   },
@@ -2437,7 +2499,7 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 310
+        "line": 352
       }
     ]
   },
@@ -2464,7 +2526,7 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 328
+        "line": 370
       },
       {
         "file": "src/components/conditional-layout.tsx",
@@ -2495,7 +2557,7 @@
     "locations": [
       {
         "file": "src/app/login/page.tsx",
-        "line": 357
+        "line": 399
       },
       {
         "file": "src/components/dashboard/dashboard-layout.tsx",
@@ -2511,7 +2573,11 @@
       },
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1661
+        "line": 1662
+      },
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 279
       }
     ]
   },
@@ -2538,7 +2604,7 @@
     "locations": [
       {
         "file": "src/components/app-header.tsx",
-        "line": 73
+        "line": 76
       }
     ]
   },
@@ -2565,7 +2631,21 @@
     "locations": [
       {
         "file": "src/components/app-header.tsx",
-        "line": 74
+        "line": 77
+      }
+    ]
+  },
+  "4ad3354b": {
+    "source": "Could not sign out",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/app-header.tsx",
+        "line": 93
+      },
+      {
+        "file": "src/components/change-password-modal.tsx",
+        "line": 261
       }
     ]
   },
@@ -2592,7 +2672,7 @@
     "locations": [
       {
         "file": "src/components/app-header.tsx",
-        "line": 133
+        "line": 121
       }
     ]
   },
@@ -2619,7 +2699,7 @@
     "locations": [
       {
         "file": "src/components/app-header.tsx",
-        "line": 143
+        "line": 131
       },
       {
         "file": "src/components/ui/back-button.tsx",
@@ -2650,7 +2730,7 @@
     "locations": [
       {
         "file": "src/components/app-header.tsx",
-        "line": 158
+        "line": 146
       }
     ]
   },
@@ -2677,7 +2757,7 @@
     "locations": [
       {
         "file": "src/components/app-header.tsx",
-        "line": 168
+        "line": 156
       },
       {
         "file": "src/components/dashboard/dashboard-table.tsx",
@@ -2685,7 +2765,7 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 337
+        "line": 340
       }
     ]
   },
@@ -2712,7 +2792,7 @@
     "locations": [
       {
         "file": "src/components/app-header.tsx",
-        "line": 198
+        "line": 186
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -2743,15 +2823,19 @@
     "locations": [
       {
         "file": "src/components/app-header.tsx",
-        "line": 207
+        "line": 195
       },
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 238
+        "line": 253
       },
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 348
+        "line": 273
+      },
+      {
+        "file": "src/components/change-password-modal.tsx",
+        "line": 390
       },
       {
         "file": "src/components/settings/email-configuration-form.tsx",
@@ -2759,11 +2843,33 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1056
+        "line": 1058
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1220
+        "line": 1223
+      }
+    ]
+  },
+  "f349dbd2": {
+    "source": "Single sign-on",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/app-header.tsx",
+        "line": 199
+      },
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 236
+      },
+      {
+        "file": "src/components/settings/settings-page-client.tsx",
+        "line": 565
+      },
+      {
+        "file": "src/components/settings/settings-page-client.tsx",
+        "line": 567
       }
     ]
   },
@@ -2790,15 +2896,15 @@
     "locations": [
       {
         "file": "src/components/app-header.tsx",
-        "line": 214
+        "line": 206
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 565
+        "line": 578
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 568
+        "line": 581
       }
     ]
   },
@@ -2825,15 +2931,15 @@
     "locations": [
       {
         "file": "src/components/app-header.tsx",
-        "line": 221
+        "line": 213
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 579
+        "line": 592
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 582
+        "line": 595
       }
     ]
   },
@@ -2860,7 +2966,7 @@
     "locations": [
       {
         "file": "src/components/app-header.tsx",
-        "line": 227
+        "line": 219
       }
     ]
   },
@@ -2887,7 +2993,11 @@
     "locations": [
       {
         "file": "src/components/app-header.tsx",
-        "line": 242
+        "line": 234
+      },
+      {
+        "file": "src/components/change-password-modal.tsx",
+        "line": 262
       }
     ]
   },
@@ -2914,19 +3024,19 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 229
+        "line": 236
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 527
+        "line": 523
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 672
+        "line": 670
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 681
+        "line": 679
       },
       {
         "file": "src/components/ntfy-messages-button.tsx",
@@ -3126,59 +3236,59 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 290
+        "line": 291
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 300
+        "line": 301
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 450
+        "line": 451
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 522
+        "line": 523
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 578
+        "line": 579
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 590
+        "line": 591
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 601
+        "line": 602
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 686
+        "line": 687
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 694
+        "line": 695
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 163
+        "line": 153
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 286
+        "line": 278
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 295
+        "line": 287
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 304
+        "line": 296
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 313
+        "line": 305
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -3241,7 +3351,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 230
+        "line": 237
       },
       {
         "file": "src/components/open-server-config-button.tsx",
@@ -3249,7 +3359,7 @@
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 164
+        "line": 154
       }
     ]
   },
@@ -3276,11 +3386,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 318
+        "line": 314
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 731
+        "line": 730
       },
       {
         "file": "src/components/settings/email-configuration-form.tsx",
@@ -3288,7 +3398,7 @@
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 218
+        "line": 210
       }
     ]
   },
@@ -3315,11 +3425,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 319
+        "line": 315
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 732
+        "line": 731
       },
       {
         "file": "src/components/settings/email-configuration-form.tsx",
@@ -3327,7 +3437,7 @@
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 219
+        "line": 211
       }
     ]
   },
@@ -3354,15 +3464,15 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 327
+        "line": 323
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 336
+        "line": 337
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 224
+        "line": 216
       }
     ]
   },
@@ -3389,11 +3499,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 328
+        "line": 324
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 225
+        "line": 217
       }
     ]
   },
@@ -3420,11 +3530,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 337
+        "line": 333
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 233
+        "line": 225
       }
     ]
   },
@@ -3451,11 +3561,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 338
+        "line": 334
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 234
+        "line": 226
       }
     ]
   },
@@ -3482,11 +3592,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 347
+        "line": 343
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 242
+        "line": 234
       }
     ]
   },
@@ -3513,11 +3623,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 348
+        "line": 344
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 243
+        "line": 235
       }
     ]
   },
@@ -3544,11 +3654,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 357
+        "line": 353
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 251
+        "line": 243
       }
     ]
   },
@@ -3575,11 +3685,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 358
+        "line": 354
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 252
+        "line": 244
       }
     ]
   },
@@ -3606,11 +3716,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 367
+        "line": 363
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 260
+        "line": 252
       }
     ]
   },
@@ -3637,11 +3747,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 368
+        "line": 364
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 261
+        "line": 253
       }
     ]
   },
@@ -3668,11 +3778,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 377
+        "line": 373
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 269
+        "line": 261
       }
     ]
   },
@@ -3699,11 +3809,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 378
+        "line": 374
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 270
+        "line": 262
       }
     ]
   },
@@ -3730,11 +3840,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 387
+        "line": 383
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 499
+        "line": 495
       },
       {
         "file": "src/components/ui/collect-all-button.tsx",
@@ -3765,7 +3875,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 416
+        "line": 412
       }
     ]
   },
@@ -3792,7 +3902,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 417
+        "line": 413
       }
     ]
   },
@@ -3819,7 +3929,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 424
+        "line": 420
       }
     ]
   },
@@ -3846,7 +3956,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 425
+        "line": 421
       }
     ]
   },
@@ -3873,15 +3983,15 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 482
+        "line": 478
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 777
+        "line": 776
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 381
+        "line": 377
       }
     ]
   },
@@ -3930,27 +4040,27 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 483
+        "line": 479
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 778
+        "line": 777
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 862
+        "line": 861
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1041
+        "line": 1050
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1248
+        "line": 1280
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 382
+        "line": 378
       },
       {
         "file": "src/components/ui/collect-all-button.tsx",
@@ -4007,27 +4117,27 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 483
+        "line": 479
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 778
+        "line": 777
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 862
+        "line": 861
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1044
+        "line": 1053
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1251
+        "line": 1283
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 382
+        "line": 378
       },
       {
         "file": "src/components/ui/collect-all-button.tsx",
@@ -4062,27 +4172,27 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 483
+        "line": 479
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 778
+        "line": 777
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 862
+        "line": 861
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1046
+        "line": 1055
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1253
+        "line": 1285
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 382
+        "line": 378
       },
       {
         "file": "src/components/ui/collect-all-button.tsx",
@@ -4117,7 +4227,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 528
+        "line": 524
       }
     ]
   },
@@ -4144,7 +4254,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 538
+        "line": 534
       }
     ]
   },
@@ -4171,7 +4281,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 539
+        "line": 535
       }
     ]
   },
@@ -4198,7 +4308,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 640
+        "line": 637
       },
       {
         "file": "src/components/ui/collect-all-button.tsx",
@@ -4229,7 +4339,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 673
+        "line": 671
       }
     ]
   },
@@ -4256,11 +4366,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 682
+        "line": 680
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 305
+        "line": 297
       }
     ]
   },
@@ -4287,15 +4397,15 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 862
+        "line": 861
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 864
+        "line": 863
       },
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 348
+        "line": 390
       },
       {
         "file": "src/components/dashboard/overview-status-cards.tsx",
@@ -4383,15 +4493,15 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 515
+        "line": 516
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 624
+        "line": 625
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 672
+        "line": 673
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -4434,7 +4544,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 866
+        "line": 865
       },
       {
         "file": "src/components/settings/daily-summary-form.tsx",
@@ -4446,11 +4556,11 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1006
+        "line": 1007
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1185
+        "line": 1187
       }
     ]
   },
@@ -4477,19 +4587,19 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 868
+        "line": 867
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1282
+        "line": 1314
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1008
+        "line": 1009
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1187
+        "line": 1189
       },
       {
         "file": "src/components/ui/collect-all-button.tsx",
@@ -4520,7 +4630,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 871
+        "line": 870
       },
       {
         "file": "src/components/settings/daily-summary-group-reports.tsx",
@@ -4551,7 +4661,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 977
+        "line": 986
       }
     ]
   },
@@ -4578,7 +4688,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 993
+        "line": 1002
       }
     ]
   },
@@ -4605,11 +4715,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1015
+        "line": 1024
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1231
+        "line": 1263
       }
     ]
   },
@@ -4636,11 +4746,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1056
+        "line": 1065
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1271
+        "line": 1303
       }
     ]
   },
@@ -4667,7 +4777,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1061
+        "line": 1070
       }
     ]
   },
@@ -4694,7 +4804,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1065
+        "line": 1074
       }
     ]
   },
@@ -4743,7 +4853,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1069
+        "line": 1078
       }
     ]
   },
@@ -4770,7 +4880,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1073
+        "line": 1082
       }
     ]
   },
@@ -4797,11 +4907,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1084
+        "line": 1093
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 423
+        "line": 419
       }
     ]
   },
@@ -4828,19 +4938,19 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1091
+        "line": 1100
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1102
+        "line": 1111
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 430
+        "line": 426
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 438
+        "line": 434
       }
     ]
   },
@@ -4867,11 +4977,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1092
+        "line": 1101
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 431
+        "line": 427
       }
     ]
   },
@@ -4898,11 +5008,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1098
+        "line": 1107
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 436
+        "line": 432
       }
     ]
   },
@@ -4929,11 +5039,25 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1106
+        "line": 1115
       },
       {
         "file": "src/components/open-server-config-button.tsx",
         "line": 274
+      }
+    ]
+  },
+  "1d032f07": {
+    "source": "Using the configured gateway mTLS identity.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/backup-collect-menu.tsx",
+        "line": 1130
+      },
+      {
+        "file": "src/components/settings/setup-server-modal.tsx",
+        "line": 446
       }
     ]
   },
@@ -4960,7 +5084,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1123
+        "line": 1136
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
@@ -5013,7 +5137,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1126
+        "line": 1139
       }
     ]
   },
@@ -5040,7 +5164,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1130
+        "line": 1143
       }
     ]
   },
@@ -5067,11 +5191,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1133
+        "line": 1146
       },
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1189
+        "line": 1219
       }
     ]
   },
@@ -5098,7 +5222,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1143
+        "line": 1156
       }
     ]
   },
@@ -5125,7 +5249,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1144
+        "line": 1157
       }
     ]
   },
@@ -5152,7 +5276,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1151
+        "line": 1164
       }
     ]
   },
@@ -5179,7 +5303,35 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1161
+        "line": 1174
+      }
+    ]
+  },
+  "27d7bc9c": {
+    "source": "Connection protocol",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/backup-collect-menu.tsx",
+        "line": 1181
+      },
+      {
+        "file": "src/components/settings/setup-server-modal.tsx",
+        "line": 463
+      }
+    ]
+  },
+  "f945d31c": {
+    "source": "HTTP sends the password without TLS encryption.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/backup-collect-menu.tsx",
+        "line": 1194
+      },
+      {
+        "file": "src/components/settings/setup-server-modal.tsx",
+        "line": 476
       }
     ]
   },
@@ -5206,11 +5358,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1170
+        "line": 1200
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 465
+        "line": 482
       }
     ]
   },
@@ -5237,11 +5389,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1186
+        "line": 1216
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 480
+        "line": 497
       }
     ]
   },
@@ -5268,11 +5420,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1198
+        "line": 1228
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 489
+        "line": 506
       }
     ]
   },
@@ -5299,11 +5451,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1199
+        "line": 1229
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 490
+        "line": 507
       }
     ]
   },
@@ -5330,11 +5482,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1205
+        "line": 1235
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 502
+        "line": 519
       }
     ]
   },
@@ -5361,7 +5513,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1219
+        "line": 1251
       }
     ]
   },
@@ -5388,7 +5540,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1244
+        "line": 1276
       }
     ]
   },
@@ -5437,7 +5589,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1267
+        "line": 1299
       }
     ]
   },
@@ -5486,7 +5638,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1278
+        "line": 1310
       }
     ]
   },
@@ -5534,7 +5686,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1293
+        "line": 1325
       }
     ]
   },
@@ -5561,7 +5713,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1294
+        "line": 1326
       }
     ]
   },
@@ -5588,7 +5740,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1309
+        "line": 1341
       }
     ]
   },
@@ -5615,7 +5767,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1311
+        "line": 1343
       }
     ]
   },
@@ -5642,11 +5794,11 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1320
+        "line": 1352
       },
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 341
+        "line": 383
       },
       {
         "file": "src/components/settings/api-keys-form.tsx",
@@ -5717,6 +5869,10 @@
         "line": 1082
       },
       {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 364
+      },
+      {
         "file": "src/components/settings/server-groups-settings.tsx",
         "line": 500
       },
@@ -5738,11 +5894,11 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1397
+        "line": 1400
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 551
+        "line": 570
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -5789,15 +5945,15 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1330
+        "line": 1362
       },
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1547
+        "line": 1548
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1294
+        "line": 1297
       }
     ]
   },
@@ -5824,15 +5980,15 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1331
+        "line": 1363
       },
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1548
+        "line": 1549
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1295
+        "line": 1298
       }
     ]
   },
@@ -5859,7 +6015,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1357
+        "line": 1389
       }
     ]
   },
@@ -5886,7 +6042,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1366
+        "line": 1398
       }
     ]
   },
@@ -5913,7 +6069,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1367
+        "line": 1399
       },
       {
         "file": "src/components/server-details/server-backup-table.tsx",
@@ -5937,11 +6093,11 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 897
+        "line": 898
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1176
+        "line": 1178
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -5972,7 +6128,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1427
+        "line": 1459
       }
     ]
   },
@@ -5997,7 +6153,7 @@
     "locations": [
       {
         "file": "src/components/backup-collect-menu.tsx",
-        "line": 1427
+        "line": 1459
       },
       {
         "file": "src/components/notification-channel-alert-button.tsx",
@@ -6010,6 +6166,20 @@
       {
         "file": "src/components/settings/user-management-form.tsx",
         "line": 1736
+      }
+    ]
+  },
+  "eb6061ea": {
+    "source": "Current password is required",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/change-password-modal.tsx",
+        "line": 168
+      },
+      {
+        "file": "src/components/change-password-modal.tsx",
+        "line": 208
       }
     ]
   },
@@ -6036,7 +6206,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 162
+        "line": 173
       }
     ]
   },
@@ -6063,7 +6233,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 190
+        "line": 202
       }
     ]
   },
@@ -6090,7 +6260,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 192
+        "line": 204
       }
     ]
   },
@@ -6117,7 +6287,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 194
+        "line": 206
       }
     ]
   },
@@ -6144,7 +6314,11 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 196
+        "line": 210
+      },
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 169
       }
     ]
   },
@@ -6171,7 +6345,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 198
+        "line": 212
       }
     ]
   },
@@ -6198,7 +6372,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 202
+        "line": 216
       }
     ]
   },
@@ -6225,7 +6399,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 241
+        "line": 276
       }
     ]
   },
@@ -6252,7 +6426,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 244
+        "line": 279
       }
     ]
   },
@@ -6279,7 +6453,21 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 260
+        "line": 295
+      }
+    ]
+  },
+  "4bc28f13": {
+    "source": "Current Password",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/change-password-modal.tsx",
+        "line": 302
+      },
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 300
       }
     ]
   },
@@ -6306,7 +6494,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 266
+        "line": 308
       },
       {
         "file": "src/components/settings/email-configuration-form.tsx",
@@ -6314,7 +6502,7 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1336
+        "line": 1339
       }
     ]
   },
@@ -6341,7 +6529,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 272
+        "line": 314
       },
       {
         "file": "src/components/settings/email-configuration-form.tsx",
@@ -6349,7 +6537,7 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1343
+        "line": 1346
       }
     ]
   },
@@ -6376,7 +6564,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 280
+        "line": 322
       }
     ]
   },
@@ -6403,7 +6591,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 285
+        "line": 327
       },
       {
         "file": "src/components/settings/email-configuration-form.tsx",
@@ -6411,7 +6599,7 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1356
+        "line": 1359
       }
     ]
   },
@@ -6438,7 +6626,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 296
+        "line": 338
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -6473,7 +6661,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 302
+        "line": 344
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -6504,7 +6692,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 309
+        "line": 351
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -6535,7 +6723,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 315
+        "line": 357
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -6566,7 +6754,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 321
+        "line": 363
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -6597,7 +6785,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 326
+        "line": 368
       }
     ]
   },
@@ -6624,7 +6812,7 @@
     "locations": [
       {
         "file": "src/components/change-password-modal.tsx",
-        "line": 348
+        "line": 390
       }
     ]
   },
@@ -6832,7 +7020,7 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 770
+        "line": 771
       }
     ]
   },
@@ -7596,7 +7784,7 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 857
+        "line": 858
       }
     ]
   },
@@ -7724,11 +7912,11 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 881
+        "line": 882
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1137
+        "line": 1139
       },
       {
         "file": "src/components/ui/available-backups-modal.tsx",
@@ -8010,7 +8198,7 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 803
+        "line": 804
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -8552,11 +8740,11 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 359
+        "line": 360
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1191
+        "line": 1193
       },
       {
         "file": "src/components/status-badge.tsx",
@@ -10742,11 +10930,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 445
+        "line": 448
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 448
+        "line": 451
       }
     ]
   },
@@ -10779,11 +10967,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 432
+        "line": 435
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 435
+        "line": 438
       }
     ]
   },
@@ -12521,15 +12709,15 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 535
-      },
-      {
-        "file": "src/components/settings/settings-page-client.tsx",
         "line": 538
       },
       {
+        "file": "src/components/settings/settings-page-client.tsx",
+        "line": 541
+      },
+      {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 517
+        "line": 536
       }
     ]
   },
@@ -12852,11 +13040,11 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 900
+        "line": 901
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1199
+        "line": 1201
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -13943,6 +14131,10 @@
       {
         "file": "src/components/settings/audit-log-viewer.tsx",
         "line": 393
+      },
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 237
       }
     ]
   },
@@ -14440,11 +14632,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 593
+        "line": 606
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 596
+        "line": 609
       }
     ]
   },
@@ -14553,11 +14745,11 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1260
+        "line": 1263
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1408
+        "line": 1411
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -14967,7 +15159,7 @@
       },
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1567
+        "line": 1568
       }
     ]
   },
@@ -15416,7 +15608,7 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 455
+        "line": 458
       }
     ]
   },
@@ -17552,11 +17744,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 386
+        "line": 389
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 389
+        "line": 392
       }
     ]
   },
@@ -18124,7 +18316,7 @@
     "locations": [
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1563
+        "line": 1564
       }
     ]
   },
@@ -18151,7 +18343,7 @@
     "locations": [
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1566
+        "line": 1567
       }
     ]
   },
@@ -18178,7 +18370,7 @@
     "locations": [
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1576
+        "line": 1577
       }
     ]
   },
@@ -18205,7 +18397,7 @@
     "locations": [
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1576
+        "line": 1577
       }
     ]
   },
@@ -18232,7 +18424,7 @@
     "locations": [
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1577
+        "line": 1578
       }
     ]
   },
@@ -18259,7 +18451,7 @@
     "locations": [
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1586
+        "line": 1587
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -18290,11 +18482,11 @@
     "locations": [
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1586
+        "line": 1587
       },
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1587
+        "line": 1588
       }
     ]
   },
@@ -18321,7 +18513,7 @@
     "locations": [
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1596
+        "line": 1597
       }
     ]
   },
@@ -18348,7 +18540,7 @@
     "locations": [
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1597
+        "line": 1598
       }
     ]
   },
@@ -18375,7 +18567,7 @@
     "locations": [
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1604
+        "line": 1605
       }
     ]
   },
@@ -18402,7 +18594,7 @@
     "locations": [
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1618
+        "line": 1619
       }
     ]
   },
@@ -18429,7 +18621,7 @@
     "locations": [
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1619
+        "line": 1620
       }
     ]
   },
@@ -18456,7 +18648,7 @@
     "locations": [
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1620
+        "line": 1621
       }
     ]
   },
@@ -18483,7 +18675,7 @@
     "locations": [
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1641
+        "line": 1642
       }
     ]
   },
@@ -18510,7 +18702,7 @@
     "locations": [
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1642
+        "line": 1643
       }
     ]
   },
@@ -18537,7 +18729,7 @@
     "locations": [
       {
         "file": "src/components/settings/backup-monitoring-form.tsx",
-        "line": 1643
+        "line": 1644
       }
     ]
   },
@@ -19137,7 +19329,7 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 463
+        "line": 464
       }
     ]
   },
@@ -23497,11 +23689,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 399
+        "line": 402
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 402
+        "line": 405
       }
     ]
   },
@@ -24958,11 +25150,11 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 914
+        "line": 915
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1078
+        "line": 1080
       }
     ]
   },
@@ -25697,11 +25889,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 520
+        "line": 523
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 523
+        "line": 526
       }
     ]
   },
@@ -26786,7 +26978,7 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1384
+        "line": 1387
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -27665,11 +27857,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 493
+        "line": 496
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 496
+        "line": 499
       }
     ]
   },
@@ -28894,6 +29086,190 @@
       {
         "file": "src/components/settings/display-settings-form.tsx",
         "line": 526
+      }
+    ]
+  },
+  "702dc19e": {
+    "source": "Duplicati authentication saved",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-gateway-settings.tsx",
+        "line": 57
+      }
+    ]
+  },
+  "d6f4da51": {
+    "source": "Could not save Duplicati authentication",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-gateway-settings.tsx",
+        "line": 59
+      }
+    ]
+  },
+  "caac626a": {
+    "source": "Schedule synchronization failed",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-gateway-settings.tsx",
+        "line": 72
+      },
+      {
+        "file": "src/components/settings/duplicati-gateway-settings.tsx",
+        "line": 76
+      }
+    ]
+  },
+  "8b9ec0da": {
+    "source": "Schedule synchronization completed",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-gateway-settings.tsx",
+        "line": 74
+      }
+    ]
+  },
+  "8825a20b": {
+    "source": "Duplicati Gateway Authentication",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-gateway-settings.tsx",
+        "line": 84
+      }
+    ]
+  },
+  "a6d22ec6": {
+    "source": "Gateway profiles are unavailable.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-gateway-settings.tsx",
+        "line": 86
+      }
+    ]
+  },
+  "b87d319c": {
+    "source": "Native password authentication",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-gateway-settings.tsx",
+        "line": 98
+      }
+    ]
+  },
+  "d8f3480d": {
+    "source": "Unavailable gateway profile",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-gateway-settings.tsx",
+        "line": 100
+      }
+    ]
+  },
+  "56504ef0": {
+    "source": "Gateway mTLS",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-gateway-settings.tsx",
+        "line": 101
+      }
+    ]
+  },
+  "6b488cab": {
+    "source": "Save authentication",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-gateway-settings.tsx",
+        "line": 104
+      }
+    ]
+  },
+  "d528a584": {
+    "source": "Synchronize schedules",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-gateway-settings.tsx",
+        "line": 107
+      }
+    ]
+  },
+  "6d6190f2": {
+    "source": "Gateway API address",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-gateway-settings.tsx",
+        "line": 110
+      }
+    ]
+  },
+  "5666887f": {
+    "source": "Enabling gateway authentication removes the stored Duplicati password. The browser management address is retained.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-gateway-settings.tsx",
+        "line": 112
+      }
+    ]
+  },
+  "9811a326": {
+    "source": "Could not save Duplicati transport settings",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-transport-settings.tsx",
+        "line": 49
+      }
+    ]
+  },
+  "5d2e46ea": {
+    "source": "Duplicati Connection Security",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-transport-settings.tsx",
+        "line": 60
+      }
+    ]
+  },
+  "e5c83d3d": {
+    "source": "Require HTTPS for Duplicati Connections",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-transport-settings.tsx",
+        "line": 70
+      }
+    ]
+  },
+  "9900d79b": {
+    "source": "When enabled, all outbound Duplicati connections require HTTPS. Existing HTTP server URLs must be updated before connecting. Disabled by default.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-transport-settings.tsx",
+        "line": 73
+      }
+    ]
+  },
+  "3bcd3467": {
+    "source": "Could not confirm Duplicati transport settings. Reload this page to try again.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/duplicati-transport-settings.tsx",
+        "line": 77
       }
     ]
   },
@@ -30139,7 +30515,7 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 591
+        "line": 592
       }
     ]
   },
@@ -30174,11 +30550,11 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 602
+        "line": 603
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1367
+        "line": 1370
       }
     ]
   },
@@ -30298,11 +30674,11 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 687
+        "line": 688
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 695
+        "line": 696
       }
     ]
   },
@@ -31223,7 +31599,7 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1350
+        "line": 1353
       }
     ]
   },
@@ -31254,7 +31630,7 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1387
+        "line": 1390
       }
     ]
   },
@@ -31285,7 +31661,7 @@
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1411
+        "line": 1414
       }
     ]
   },
@@ -35149,6 +35525,528 @@
       }
     ]
   },
+  "2ea6aeaa": {
+    "source": "Subject identifier",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 81
+      }
+    ]
+  },
+  "09e18fac": {
+    "source": "Single sign-on enabled",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 149
+      }
+    ]
+  },
+  "daeeddad": {
+    "source": "Single sign-on disabled",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 149
+      }
+    ]
+  },
+  "6b16d3a9": {
+    "source": "Could not update single sign-on settings",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 152
+      }
+    ]
+  },
+  "c8baf063": {
+    "source": "Too many association attempts. Try again later.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 170
+      }
+    ]
+  },
+  "0d0f991e": {
+    "source": "Could not start single sign-on association",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 171
+      },
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 184
+      }
+    ]
+  },
+  "5b3f7fec": {
+    "source": "At least one administrator must remain independent of single sign-on.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 210
+      }
+    ]
+  },
+  "923c432a": {
+    "source": "Could not update the identity association. Refresh and try again.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 211
+      },
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 219
+      }
+    ]
+  },
+  "f2bf8f63": {
+    "source": "Identity association approved",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 215
+      }
+    ]
+  },
+  "40a4b701": {
+    "source": "Association request rejected",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 216
+      }
+    ]
+  },
+  "ea799a73": {
+    "source": "Identity association revoked",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 216
+      }
+    ]
+  },
+  "a83f538d": {
+    "source": "Disable single sign-on?",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 229
+      }
+    ]
+  },
+  "7c5aa34b": {
+    "source": "Approve identity association?",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 230
+      }
+    ]
+  },
+  "2f0f8b4e": {
+    "source": "Reject association request?",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 231
+      }
+    ]
+  },
+  "bfdad5f7": {
+    "source": "Revoke identity association?",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 231
+      }
+    ]
+  },
+  "2723564e": {
+    "source": "Identity verified. Waiting for administrator approval.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 243
+      }
+    ]
+  },
+  "d6b9477f": {
+    "source": "Could not load single sign-on settings. Refresh to try again.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 245
+      }
+    ]
+  },
+  "49b59d21": {
+    "source": "OpenID Connect settings",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 252
+      }
+    ]
+  },
+  "7c173991": {
+    "source": "The identity provider and client credentials are configured by your deployment.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 253
+      }
+    ]
+  },
+  "c5d3fab5": {
+    "source": "Enable single sign-on",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 260
+      }
+    ]
+  },
+  "76525f0f": {
+    "source": "Client ID",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 265
+      }
+    ]
+  },
+  "971aa940": {
+    "source": "Callback URL",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 266
+      }
+    ]
+  },
+  "532f928a": {
+    "source": "Signing algorithm",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 267
+      }
+    ]
+  },
+  "e08d8d6a": {
+    "source": "Session lifetime (hours)",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 268
+      }
+    ]
+  },
+  "ab50d063": {
+    "source": "OpenID Connect deployment configuration is unavailable.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 270
+      }
+    ]
+  },
+  "fa5f5686": {
+    "source": "Local password login remains available. Keep at least one local administrator independent of single sign-on.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 271
+      }
+    ]
+  },
+  "2906bc3f": {
+    "source": "My single sign-on account",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 277
+      }
+    ]
+  },
+  "f16136a7": {
+    "source": "Single sign-on is disabled.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 280
+      }
+    ]
+  },
+  "cc3928d3": {
+    "source": "Identity associated",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 283
+      }
+    ]
+  },
+  "e4fd4817": {
+    "source": "An administrator can revoke your association.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 285
+      }
+    ]
+  },
+  "f89e93d6": {
+    "source": "Waiting for administrator approval",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 290
+      }
+    ]
+  },
+  "e79b2ee0": {
+    "source": "Request expires at",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 292
+      },
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 326
+      }
+    ]
+  },
+  "3e5310c3": {
+    "source": "No identity associated",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 295
+      }
+    ]
+  },
+  "97a025b3": {
+    "source": "Confirm your local password and sign in to your identity provider. An administrator must approve the verified identity.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 298
+      }
+    ]
+  },
+  "5949ab29": {
+    "source": "Request association again",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 304
+      }
+    ]
+  },
+  "d005995a": {
+    "source": "Request identity association",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 304
+      }
+    ]
+  },
+  "f6f6bb35": {
+    "source": "Sign in with your local password to request an association.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 308
+      }
+    ]
+  },
+  "1daa3d27": {
+    "source": "Identity associations",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 315
+      }
+    ]
+  },
+  "d7319c8d": {
+    "source": "Review verified identities before approving access. Existing user and server permissions apply.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 316
+      }
+    ]
+  },
+  "c8f2970b": {
+    "source": "Pending requests",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 320
+      }
+    ]
+  },
+  "e797c451": {
+    "source": "No pending association requests",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 321
+      }
+    ]
+  },
+  "6f735165": {
+    "source": "Approve",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 328
+      }
+    ]
+  },
+  "d98ac127": {
+    "source": "Reject",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 329
+      }
+    ]
+  },
+  "c2a6ccf9": {
+    "source": "Associated identities",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 335
+      }
+    ]
+  },
+  "5a272ec7": {
+    "source": "No associated identities",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 336
+      }
+    ]
+  },
+  "52e4e571": {
+    "source": "Revoke association",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 341
+      }
+    ]
+  },
+  "fd13a23e": {
+    "source": "Disabling single sign-on ends all single sign-on sessions and cancels pending requests. Local password login remains available.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 354
+      }
+    ]
+  },
+  "5af4dcd3": {
+    "source": "Allow this verified identity to sign in to the selected local account.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 355
+      }
+    ]
+  },
+  "502494da": {
+    "source": "Reject this verified request. The user may request a new association.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 356
+      }
+    ]
+  },
+  "c19860db": {
+    "source": "Revoking this identity ends its single sign-on sessions and cancels pending requests. Local password login remains available.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 357
+      }
+    ]
+  },
+  "70d9be9b": {
+    "source": "Confirm",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/oidc-settings.tsx",
+        "line": 365
+      }
+    ]
+  },
   "254de1e1": {
     "source": "Could not create the group",
     "translated": {
@@ -36492,7 +37390,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 291
+        "line": 292
       }
     ]
   },
@@ -36519,7 +37417,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 301
+        "line": 302
       }
     ]
   },
@@ -36546,7 +37444,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 343
+        "line": 344
       }
     ]
   },
@@ -36573,7 +37471,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 344
+        "line": 345
       }
     ]
   },
@@ -36600,7 +37498,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 358
+        "line": 359
       }
     ]
   },
@@ -36627,7 +37525,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 374
+        "line": 375
       }
     ]
   },
@@ -36654,7 +37552,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 375
+        "line": 376
       }
     ]
   },
@@ -36681,7 +37579,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 444
+        "line": 445
       }
     ]
   },
@@ -36729,7 +37627,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 445
+        "line": 446
       }
     ]
   },
@@ -36777,7 +37675,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 445
+        "line": 446
       }
     ]
   },
@@ -36825,7 +37723,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 445
+        "line": 446
       }
     ]
   },
@@ -36852,7 +37750,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 451
+        "line": 452
       }
     ]
   },
@@ -36879,7 +37777,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 464
+        "line": 465
       }
     ]
   },
@@ -36906,7 +37804,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 516
+        "line": 517
       }
     ]
   },
@@ -36933,7 +37831,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 523
+        "line": 524
       }
     ]
   },
@@ -36960,7 +37858,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 579
+        "line": 580
       }
     ]
   },
@@ -36987,7 +37885,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 625
+        "line": 626
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -37018,7 +37916,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 673
+        "line": 674
       }
     ]
   },
@@ -37045,7 +37943,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 802
+        "line": 803
       }
     ]
   },
@@ -37072,7 +37970,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 809
+        "line": 810
       }
     ]
   },
@@ -37097,7 +37995,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 810
+        "line": 811
       }
     ]
   },
@@ -37124,7 +38022,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 828
+        "line": 829
       }
     ]
   },
@@ -37151,7 +38049,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 830
+        "line": 831
       }
     ]
   },
@@ -37178,7 +38076,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 842
+        "line": 843
       }
     ]
   },
@@ -37205,11 +38103,11 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 865
+        "line": 866
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1109
+        "line": 1111
       }
     ]
   },
@@ -37236,11 +38134,11 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 873
+        "line": 874
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1124
+        "line": 1126
       }
     ]
   },
@@ -37267,11 +38165,11 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 889
+        "line": 890
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1145
+        "line": 1147
       }
     ]
   },
@@ -37298,11 +38196,11 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 933
+        "line": 934
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1097
+        "line": 1099
       }
     ]
   },
@@ -37329,11 +38227,11 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 947
+        "line": 948
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1115
+        "line": 1117
       }
     ]
   },
@@ -37360,7 +38258,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 959
+        "line": 960
       }
     ]
   },
@@ -37387,11 +38285,11 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 986
+        "line": 987
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1163
+        "line": 1165
       }
     ]
   },
@@ -37418,11 +38316,11 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 991
+        "line": 992
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1168
+        "line": 1170
       }
     ]
   },
@@ -37449,11 +38347,11 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1004
+        "line": 1005
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1183
+        "line": 1185
       }
     ]
   },
@@ -37480,11 +38378,11 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1005
+        "line": 1006
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1184
+        "line": 1186
       }
     ]
   },
@@ -37511,15 +38409,15 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1007
+        "line": 1008
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1186
+        "line": 1188
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1275
+        "line": 1278
       }
     ]
   },
@@ -37546,11 +38444,11 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1009
+        "line": 1010
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1188
+        "line": 1190
       }
     ]
   },
@@ -37577,11 +38475,11 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1010
+        "line": 1011
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1189
+        "line": 1191
       }
     ]
   },
@@ -37608,11 +38506,11 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1011
+        "line": 1012
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1190
+        "line": 1192
       }
     ]
   },
@@ -37639,11 +38537,11 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1029
+        "line": 1030
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1210
+        "line": 1212
       }
     ]
   },
@@ -37670,7 +38568,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1130
+        "line": 1132
       }
     ]
   },
@@ -37697,7 +38595,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1263
+        "line": 1266
       },
       {
         "file": "src/components/settings/user-management-form.tsx",
@@ -37732,7 +38630,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1274
+        "line": 1277
       }
     ]
   },
@@ -37759,11 +38657,11 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1280
+        "line": 1283
       },
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1281
+        "line": 1284
       }
     ]
   },
@@ -37790,7 +38688,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1326
+        "line": 1329
       }
     ]
   },
@@ -37817,7 +38715,7 @@
     "locations": [
       {
         "file": "src/components/settings/server-settings-form.tsx",
-        "line": 1331
+        "line": 1334
       }
     ]
   },
@@ -37844,15 +38742,15 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 101
+        "line": 104
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 132
+        "line": 135
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 161
+        "line": 164
       }
     ]
   },
@@ -37879,15 +38777,15 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 102
+        "line": 105
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 133
+        "line": 136
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 162
+        "line": 165
       }
     ]
   },
@@ -37914,7 +38812,7 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 310
+        "line": 313
       }
     ]
   },
@@ -37941,7 +38839,7 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 320
+        "line": 323
       }
     ]
   },
@@ -37968,7 +38866,7 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 343
+        "line": 346
       }
     ]
   },
@@ -37995,7 +38893,7 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 353
+        "line": 356
       }
     ]
   },
@@ -38022,7 +38920,7 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 363
+        "line": 366
       }
     ]
   },
@@ -38049,11 +38947,11 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 373
+        "line": 376
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 376
+        "line": 379
       }
     ]
   },
@@ -38080,11 +38978,11 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 412
+        "line": 415
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 415
+        "line": 418
       }
     ]
   },
@@ -38111,7 +39009,7 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 422
+        "line": 425
       }
     ]
   },
@@ -38138,11 +39036,11 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 465
+        "line": 468
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 468
+        "line": 471
       }
     ]
   },
@@ -38167,11 +39065,11 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 479
+        "line": 482
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 482
+        "line": 485
       }
     ]
   },
@@ -38196,11 +39094,11 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 550
+        "line": 553
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 553
+        "line": 556
       }
     ]
   },
@@ -38227,11 +39125,11 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 608
+        "line": 621
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 611
+        "line": 624
       }
     ]
   },
@@ -38258,7 +39156,7 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 622
+        "line": 635
       }
     ]
   },
@@ -38283,11 +39181,11 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 82
+        "line": 68
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 414
+        "line": 410
       }
     ]
   },
@@ -38312,7 +39210,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 277
+        "line": 269
       }
     ]
   },
@@ -38337,7 +39235,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 287
+        "line": 279
       }
     ]
   },
@@ -38362,7 +39260,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 296
+        "line": 288
       }
     ]
   },
@@ -38387,7 +39285,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 314
+        "line": 306
       }
     ]
   },
@@ -38412,7 +39310,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 356
+        "line": 352
       }
     ]
   },
@@ -38437,7 +39335,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 358
+        "line": 354
       }
     ]
   },
@@ -38462,7 +39360,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 359
+        "line": 355
       }
     ]
   },
@@ -38487,7 +39385,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 374
+        "line": 370
       }
     ]
   },
@@ -38512,7 +39410,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 375
+        "line": 371
       }
     ]
   },
@@ -38537,7 +39435,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 418
+        "line": 414
       }
     ]
   },
@@ -38587,7 +39485,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 506
+        "line": 525
       }
     ]
   },
@@ -38612,7 +39510,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 515
+        "line": 534
       }
     ]
   },
@@ -38637,7 +39535,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 535
+        "line": 554
       }
     ]
   },
@@ -38662,7 +39560,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 545
+        "line": 564
       }
     ]
   },
@@ -38687,7 +39585,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 557
+        "line": 576
       }
     ]
   },
@@ -38712,7 +39610,7 @@
     "locations": [
       {
         "file": "src/components/settings/setup-server-modal.tsx",
-        "line": 560
+        "line": 579
       }
     ]
   },

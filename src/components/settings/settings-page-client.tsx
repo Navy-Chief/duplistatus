@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { ColoredIcon } from '@/components/ui/colored-icon';
-import { CalendarClock, Settings, Bell, AlertTriangle, Server, MessageSquare, Mail, FileText, Users, ScrollText, Clock, PanelLeftClose, PanelLeftOpen, MonitorCog, Database, Terminal, GitCompare, KeyRound, Shield, FolderTree } from 'lucide-react';
+import { CalendarClock, Settings, Bell, AlertTriangle, Server, MessageSquare, Mail, FileText, Users, ScrollText, Clock, PanelLeftClose, PanelLeftOpen, MonitorCog, Database, Terminal, GitCompare, KeyRound, Shield, FolderTree, ShieldCheck } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { authenticatedRequestWithRecovery } from '@/lib/client-session-csrf';
 import { useConfiguration } from '@/contexts/configuration-context';
@@ -13,9 +13,12 @@ import { BackupMonitoringForm } from '@/components/settings/backup-monitoring-fo
 import { NotificationTemplatesForm } from '@/components/settings/notification-templates-form';
 import { DailySummaryForm } from '@/components/settings/daily-summary-form';
 import { ServerSettingsForm } from '@/components/settings/server-settings-form';
+import { DuplicatiTransportSettings } from '@/components/settings/duplicati-transport-settings';
+import { DuplicatiGatewaySettings } from '@/components/settings/duplicati-gateway-settings';
 import { ServerGroupsSettings } from '@/components/settings/server-groups-settings';
 import { EmailConfigurationForm } from '@/components/settings/email-configuration-form';
 import { UserManagementForm } from '@/components/settings/user-management-form';
+import { OidcSettings } from '@/components/settings/oidc-settings';
 import { AuditLogViewer } from '@/components/settings/audit-log-viewer';
 import { AuditLogRetentionForm } from '@/components/settings/audit-log-retention-form';
 import { DisplaySettingsForm } from '@/components/settings/display-settings-form';
@@ -180,7 +183,7 @@ export function SettingsPageClient({ currentUser }: SettingsPageClientProps) {
   useEffect(() => {
     // Check for section parameter in URL first
     const sectionParam = searchParams.get('tab') || searchParams.get('section');
-    const validSections = ['notifications', 'monitoring', 'daily-summary', 'server', 'server-groups', 'ntfy', 'email', 'templates', 'users', 'audit', 'audit-retention', 'display', 'duplicati-versions', 'database-maintenance', 'application-logs', 'api-keys', 'ip-allowlist'];
+    const validSections = ['notifications', 'monitoring', 'daily-summary', 'server', 'server-groups', 'ntfy', 'email', 'templates', 'users', 'oidc', 'audit', 'audit-retention', 'display', 'duplicati-versions', 'database-maintenance', 'application-logs', 'api-keys', 'ip-allowlist'];
     const adminOnlySections = ['server-groups', 'users', 'database-maintenance', 'audit-retention', 'application-logs', 'api-keys', 'ip-allowlist'];
     
     // Redirect non-admin users away from admin-only sections
@@ -553,6 +556,16 @@ export function SettingsPageClient({ currentUser }: SettingsPageClientProps) {
                       <span className={`whitespace-nowrap overflow-hidden transition-all duration-300 ${activeSection === 'ip-allowlist' ? 'font-medium' : ''} ${isSidebarCollapsed ? 'max-w-0 opacity-0' : 'max-w-[240px] opacity-100'}`}>{t("IP Allowlist")}</span>
                     </button>
                   )}
+                  <button
+                    onClick={() => handleSectionChange('oidc')}
+                    data-settings-tab="oidc"
+                    className={`w-full flex items-center gap-3 px-3 py-1.5 rounded-md text-sm transition-colors min-h-[32px] ${shouldCenterItems ? 'justify-center px-2' : ''} ${
+                      activeSection === 'oidc' ? 'bg-accent text-accent-foreground' : 'hover:bg-accent/50'
+                    }`}
+                    title={isSidebarCollapsed ? t("Single sign-on") : undefined}>
+                    <ShieldCheck className="h-4 w-4 flex-shrink-0" />
+                    <span className={`whitespace-nowrap overflow-hidden transition-all duration-300 ${activeSection === 'oidc' ? 'font-medium' : ''} ${isSidebarCollapsed ? 'max-w-0 opacity-0' : 'max-w-[240px] opacity-100'}`}>{t("Single sign-on")}</span>
+                  </button>
                   {currentUser?.isAdmin && (
                     <button
                       onClick={() => handleSectionChange('users')}
@@ -650,9 +663,11 @@ export function SettingsPageClient({ currentUser }: SettingsPageClientProps) {
 
               {/* Server Settings Section */}
               {activeSection === 'server' && (
-                <ServerSettingsForm 
-                  serverAddresses={config.serverAddresses || []}
-                />
+                <>
+                  {currentUser?.isAdmin && <DuplicatiTransportSettings />}
+                  {currentUser?.isAdmin && <DuplicatiGatewaySettings servers={config.serverAddresses || []} />}
+                  <ServerSettingsForm serverAddresses={config.serverAddresses || []} />
+                </>
               )}
 
               {activeSection === 'server-groups' && currentUser?.isAdmin && (
@@ -752,6 +767,10 @@ export function SettingsPageClient({ currentUser }: SettingsPageClientProps) {
               )}
 
               {/* Users Section (Admin only) */}
+              {activeSection === 'oidc' && (
+                <OidcSettings isAdmin={currentUser.isAdmin} callbackResult={searchParams.get('oidc')} />
+              )}
+
               {activeSection === 'users' && currentUser?.isAdmin && (
                 <UserManagementForm currentUserId={currentUser.id} />
               )}

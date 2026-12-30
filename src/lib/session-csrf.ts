@@ -91,10 +91,17 @@ function cleanupExpiredLegacyEntries(): void {
 }
 
 // Session management
-export function createSession(userId: string | null = null, ipAddress?: string, userAgent?: string): string {
+export function createSession(
+  userId: string | null = null,
+  ipAddress?: string,
+  userAgent?: string,
+  options?: { authMethod: 'oidc'; durationSeconds: number }
+): string {
   const sessionId = randomBytes(32).toString('hex');
   const now = new Date();
-  const expiresAt = getSessionExpiresAt(now);
+  const expiresAt = options
+    ? new Date(now.getTime() + options.durationSeconds * 1000)
+    : getSessionExpiresAt(now);
   
   // Try database-backed storage first
   // Important: Check both isSessionsTableAvailable() AND dbOps exists
@@ -110,7 +117,8 @@ export function createSession(userId: string | null = null, ipAddress?: string, 
         ipAddress || null,
         userAgent || null,
         null, // csrf_token (will be set when needed)
-        null  // csrf_expires_at
+        null, // csrf_expires_at
+        options?.authMethod ?? 'local'
       );
       
       // Periodic cleanup (every 10th session creation)
@@ -120,10 +128,13 @@ export function createSession(userId: string | null = null, ipAddress?: string, 
       
       return sessionId;
     } catch (error) {
+      if (options) throw new Error('Failed to create OIDC session');
       console.warn('[Session] Failed to create database session, falling back to memory:', error);
     }
   }
   
+  if (options) throw new Error('Failed to create OIDC session');
+
   // Fallback to in-memory storage (legacy or error case)
   // IMPORTANT: After database restore, this should NOT be used for authenticated sessions
   // If we're creating a session with a userId but database is not ready, log a warning

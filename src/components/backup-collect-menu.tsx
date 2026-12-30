@@ -36,6 +36,7 @@ import { useGlobalRefresh } from "@/contexts/global-refresh-context";
 import { useConfiguration } from "@/contexts/configuration-context";
 import { useServerSelection } from "@/contexts/server-selection-context";
 import { defaultAPIConfig } from '@/lib/default-config';
+import { parseDuplicatiServerUrl, type DuplicatiProtocol } from '@/lib/duplicati-transport';
 import { ServerAddress } from '@/lib/types';
 import { authenticatedRequestWithRecovery } from "@/lib/client-session-csrf";
 import { CollectAllButton } from "@/components/ui/collect-all-button";
@@ -72,6 +73,7 @@ export function BackupCollectMenu({
   const [isOpen, setIsOpen] = useState(false);
   const [hostname, setHostname] = useState("");
   const [port, setPort] = useState(defaultAPIConfig.duplicatiPort.toString());
+  const [protocol, setProtocol] = useState<DuplicatiProtocol>("https");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [downloadJson, setDownloadJson] = useState(false);
@@ -92,6 +94,10 @@ export function BackupCollectMenu({
   const [serverAddresses, setServerAddresses] = useState<ServerAddress[]>([]);
   const [selectedServerId, setSelectedServerId] = useState<string>("new-server");
   const [isLoadingServers, setIsLoadingServers] = useState(false);
+  const selectedGateway = serverAddresses.find(server => server.id === selectedServerId)?.gatewayProfile;
+  const storedProtocol = !password && selectedServerId !== "new-server"
+    ? parseDuplicatiServerUrl(serverAddresses.find(server => server.id === selectedServerId)?.server_url ?? "")?.protocol
+    : undefined;
   const [progress, setProgress] = useState(0);
   const [buttonState, setButtonState] = useState<'default' | 'loading' | 'success'>('default');
   const [showCollectAll, setShowCollectAll] = useState(false);
@@ -133,7 +139,7 @@ export function BackupCollectMenu({
     return hostnames.map((hostname, index) => ({
       id: `temp-${hostname}-${index}`, // Temporary ID for dynamic servers
       name: hostname,
-      server_url: `http://${hostname}:${port}`, // Default to HTTP, will be validated by CollectAllButton
+      server_url: `${protocol}://${hostname}:${port}`,
       alias: hostname,
       note: `Dynamic server from hostname input`,
       hasPassword: password.trim() !== ''
@@ -200,6 +206,7 @@ export function BackupCollectMenu({
       // Filter servers with valid HTTP/HTTPS server_url and remove duplicates
       const validServers = (data || [])
         .filter((server: ServerAddress) => {
+          if (server.gatewayProfile) return true;
           if (!server.server_url || server.server_url.trim() === '') return false;
           try {
             const url = new URL(server.server_url);
@@ -236,31 +243,14 @@ export function BackupCollectMenu({
     }
   }, [toast, t]);
 
-  // Parse server URL to extract hostname and port
-  const parseServerUrl = (url: string) => {
-    try {
-      const parsedUrl = new URL(url);
-      return {
-        hostname: parsedUrl.hostname,
-        port: parsedUrl.port ||  defaultAPIConfig.duplicatiPort.toString(),
-        isValid: true
-      };
-    } catch {
-      return {
-        hostname: '',
-        port: defaultAPIConfig.duplicatiPort.toString(),
-        isValid: false
-      };
-    }
-  };
-
   // Initialize form with pre-filled server details
   useEffect(() => {
     if (preFilledServerUrl) {
-      const parsed = parseServerUrl(preFilledServerUrl);
-      if (parsed.isValid) {
+      const parsed = parseDuplicatiServerUrl(preFilledServerUrl);
+      if (parsed) {
         setHostname(parsed.hostname);
-        setPort(parsed.port);
+        setPort(String(parsed.port));
+        setProtocol(parsed.protocol);
       }
     }
   }, [preFilledServerUrl]);
@@ -295,15 +285,21 @@ export function BackupCollectMenu({
       // Clear fields for new server
       setHostname("");
       setPort(defaultAPIConfig.duplicatiPort.toString());
+      setProtocol("https");
       setPassword("");
       setSelectedServerId("new-server");
     } else {
       const selectedServer = serverAddresses.find(server => server.id === serverId);
-      if (selectedServer) {
-        const parsed = parseServerUrl(selectedServer.server_url);
-        if (parsed.isValid) {
+      if (selectedServer?.gatewayProfile) {
+        setSelectedServerId(serverId);
+        setHostname("");
+        setPassword("");
+      } else if (selectedServer) {
+        const parsed = parseDuplicatiServerUrl(selectedServer.server_url);
+        if (parsed) {
           setHostname(parsed.hostname);
-          setPort(parsed.port);
+          setPort(String(parsed.port));
+          setProtocol(parsed.protocol);
           setSelectedServerId(serverId);
         }
       }
@@ -570,6 +566,7 @@ export function BackupCollectMenu({
           servers: dynamicServers,
           dynamicMode: true,
           dynamicPort: port,
+          dynamicProtocol: protocol,
           dynamicPassword: password,
           downloadJson: downloadJson,
           onServerStatusUpdate: (serverId, status) => {
@@ -655,7 +652,7 @@ export function BackupCollectMenu({
     
     if (selectedServerId && selectedServerId !== "new-server") {
       // Case 1: ServerID only (use stored credentials) - no password provided
-      if (!password) {
+      if (!password || serverAddresses.find(server => server.id === selectedServerId)?.gatewayProfile) {
         requestBody.serverId = selectedServerId;
       }
       // Case 2: ServerID with updates (update stored credentials) - password provided
@@ -663,6 +660,7 @@ export function BackupCollectMenu({
         requestBody.serverId = selectedServerId;
         requestBody.hostname = hostname;
         requestBody.port = parseInt(port) || defaultAPIConfig.duplicatiPort;
+        requestBody.protocol = protocol;
         requestBody.password = password;
       }
     } else {
@@ -687,6 +685,7 @@ export function BackupCollectMenu({
       }
       requestBody.hostname = hostname;
       requestBody.port = parseInt(port) || defaultAPIConfig.duplicatiPort;
+      requestBody.protocol = protocol;
       requestBody.password = password;
     }
 
@@ -891,6 +890,11 @@ export function BackupCollectMenu({
           
           // The server-url endpoint returns { serverId, server_url }
           const serverUrl = data.server_url;
+          if (data.gatewayProfile) {
+            setSelectedServerId(currentServerId);
+            await handleAutoCollect(currentServerId);
+            return;
+          }
           
           if (serverUrl && serverUrl.trim() !== '') {
             try {
@@ -925,6 +929,11 @@ export function BackupCollectMenu({
     // Check if we have a selected server on dashboard (overview view mode)
     if (pathname === '/' && serverSelectionState.viewMode === 'overview' && serverSelectionState.selectedServerId) {
       const selectedServer = getSelectedServer();
+      if (selectedServer?.gatewayProfile) {
+        setSelectedServerId(selectedServer.id);
+        await handleAutoCollect(selectedServer.id);
+        return;
+      }
       if (selectedServer && selectedServer.server_url && selectedServer.server_url.trim() !== '') {
         try {
           const url = new URL(selectedServer.server_url);
@@ -1117,6 +1126,10 @@ export function BackupCollectMenu({
                   </div>
                 )}
 
+                {selectedGateway ? (
+                  <p className="text-sm text-muted-foreground">{t("Using the configured gateway mTLS identity.")}</p>
+                ) : (
+                  <>
                 <div className="grid gap-1.5">
                   <Label htmlFor="hostname" className="flex items-center gap-2">
                     <ColoredIcon icon={Globe} color="blue" size="sm" />
@@ -1165,6 +1178,23 @@ export function BackupCollectMenu({
                 </div>
 
                 <div className="grid gap-1.5">
+                  <Label htmlFor="duplicati-protocol">{t("Connection protocol")}</Label>
+                  <Select
+                    value={storedProtocol ?? protocol}
+                    onValueChange={(value) => setProtocol(value === "http" ? "http" : "https")}
+                    disabled={isCollecting || (!!selectedServerId && selectedServerId !== "new-server" && !password)}
+                  >
+                    <SelectTrigger id="duplicati-protocol"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="https">HTTPS</SelectItem>
+                      <SelectItem value="http">HTTP</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {(storedProtocol ?? protocol) === "http" && (
+                    <p className="text-xs text-muted-foreground">{t("HTTP sends the password without TLS encryption.")}</p>
+                  )}
+                </div>
+                <div className="grid gap-1.5">
                   <Label htmlFor="port" className="flex items-center gap-2">
                     <ColoredIcon icon={Server} color="purple" size="sm" />
                     {t("Port")}
@@ -1204,6 +1234,8 @@ export function BackupCollectMenu({
                   />
                   <a href="https://docs.duplicati.com/detailed-descriptions/duplicati-access-password" target="_blank" rel="noopener noreferrer" className="text-blue-500 text-xs">{t("Password missing or lost?")}</a>
                 </div>
+                  </>
+                )}
                 <div className="flex items-center space-x-3 p-3 bg-muted/30 rounded-lg border border-border/50">
                   <Checkbox
                     id="downloadJson"

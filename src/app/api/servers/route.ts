@@ -29,6 +29,7 @@ export const GET = withCSRF(async (request: NextRequest) => {
         groupId?: string | null;
         groupName?: string | null;
         hasPassword: boolean;
+        gatewayProfile?: string | null;
       }[]).map((server) => ({
         id: server.server_id,
         name: server.server_name,
@@ -38,7 +39,8 @@ export const GET = withCSRF(async (request: NextRequest) => {
         note: server.note,
         groupId: server.groupId ?? null,
         groupName: server.groupName ?? null,
-        hasPassword: server.hasPassword
+        hasPassword: server.hasPassword,
+        gatewayProfile: server.gatewayProfile ?? null
       }));
 
       return NextResponse.json(serversWithBackups);

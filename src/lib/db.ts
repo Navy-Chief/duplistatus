@@ -1,7 +1,7 @@
 import Database from 'better-sqlite3';
 import path from 'path';
 import fs from 'fs';
-import { DatabaseMigrator, DAILY_SUMMARY_DELIVERIES_SCHEMA, GROUP_SUMMARY_SCHEMA, LATEST_SCHEMA_VERSION, SERVER_GROUPS_SCHEMA } from './db-migrations';
+import { DatabaseMigrator, DAILY_SUMMARY_DELIVERIES_SCHEMA, GROUP_SUMMARY_SCHEMA, LATEST_SCHEMA_VERSION, OIDC_ASSOCIATION_SCHEMA, OIDC_SCHEMA, SERVER_GROUPS_SCHEMA } from './db-migrations';
 import bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
 import { BackupNotificationConfig } from '@/lib/types';
@@ -401,6 +401,7 @@ if (!isNextProductionBuild()) {
         alias TEXT DEFAULT '',
         note TEXT DEFAULT '',
         server_password TEXT DEFAULT '',
+        gateway_profile TEXT,
         group_id TEXT,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (group_id) REFERENCES server_groups(id) ON DELETE SET NULL
@@ -532,12 +533,15 @@ if (!isNextProductionBuild()) {
         user_agent TEXT,
         csrf_token TEXT,
         csrf_expires_at DATETIME,
+        auth_method TEXT NOT NULL DEFAULT 'local',
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
       );
 
       CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
       CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
       CREATE INDEX IF NOT EXISTS idx_sessions_last_accessed ON sessions(last_accessed);
+      ${OIDC_SCHEMA}
+      ${OIDC_ASSOCIATION_SCHEMA}
 
       CREATE TABLE IF NOT EXISTS audit_log (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1065,6 +1069,7 @@ function createDbOps() {
       alias = @alias,
       note = @note,
       server_password = @server_password
+    WHERE servers.gateway_profile IS NULL
   `, 'upsertServer'),
 
   insertServerIfNotExists: safePrepare(`
@@ -1092,7 +1097,7 @@ function createDbOps() {
   `, 'updateServerServerUrl'),
 
   getServerById: safePrepare(`
-    SELECT id, name, server_url, alias, note, created_at, 
+    SELECT id, name, server_url, alias, note, created_at, gateway_profile,
            CASE WHEN server_password IS NOT NULL AND server_password != '' THEN 1 ELSE 0 END as has_password
     FROM servers WHERE id = ?
   `, 'getServer'),
@@ -1110,7 +1115,7 @@ function createDbOps() {
   `, 'getAllServersByName'),
 
   getAllServers: safePrepare(`
-    SELECT s.id, s.name, s.server_url, s.alias, s.note, s.created_at,
+    SELECT s.id, s.name, s.server_url, s.alias, s.note, s.created_at, s.gateway_profile,
            CASE WHEN s.server_password IS NOT NULL AND s.server_password != '' THEN 1 ELSE 0 END as has_password,
            s.group_id,
            g.name AS group_name
@@ -1124,7 +1129,7 @@ function createDbOps() {
   `, 'getServerPassword'),
 
   setServerPassword: safePrepare(`
-    UPDATE servers SET server_password = ? WHERE id = ?
+    UPDATE servers SET server_password = ? WHERE id = ? AND gateway_profile IS NULL
   `, 'setServerPassword'),
 
   // Backup operations
@@ -1185,7 +1190,7 @@ function createDbOps() {
       s.id AS server_id,
       s.name AS server_name,
       b.backup_name,
-      s.server_url,
+      s.server_url, s.gateway_profile,
       s.alias,
       s.note,
       s.group_id,
@@ -1458,6 +1463,7 @@ function createDbOps() {
       s.id AS server_id,
       s.name AS server_name,
       s.server_url AS server_url,
+      s.gateway_profile,
       s.alias,
       s.note,
       s.group_id AS group_id,
@@ -1842,13 +1848,13 @@ function createDbOps() {
   // Session operations
   createSession: safePrepare(`
     INSERT INTO sessions (
-      id, user_id, expires_at, ip_address, user_agent, csrf_token, csrf_expires_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?)
+      id, user_id, expires_at, ip_address, user_agent, csrf_token, csrf_expires_at, auth_method
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `, 'createSession'),
 
   getSessionById: safePrepare(`
     SELECT id, user_id, created_at, last_accessed, expires_at, 
-           ip_address, user_agent, csrf_token, csrf_expires_at
+           ip_address, user_agent, csrf_token, csrf_expires_at, auth_method
     FROM sessions WHERE id = ?
   `, 'getSessionById'),
 

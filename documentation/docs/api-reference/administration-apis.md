@@ -5,12 +5,13 @@
 ## Collect Backups - `/api/backups/collect` {/* #collect-backups---apibackupscollect */}
 - **Endpoint**: `/api/backups/collect`
 - **Method**: POST
-- **Description**: Collects backup data directly from a Duplicati server via its API. This endpoint automatically detects the best connection protocol (HTTPS with SSL validation, HTTPS with self-signed certificates, or HTTP as fallback) and connects to the Duplicati server to retrieve backup information and process it into the local database.
+- **Description**: Collects backup data directly from a Duplicati server via its API. This endpoint honors the configured connection protocol, verifies HTTPS certificates and hostnames, rejects redirects, and connects to the Duplicati server to retrieve backup information and process it into the local database.
 - **Authentication**: Requires valid session and CSRF token
 - **Request Body**:
   ```json
   {
     "hostname": "duplicati-server.local",
+    "protocol": "https",
     "port": 8200,
     "password": "your-password",
     "downloadJson": false
@@ -37,13 +38,13 @@
   - `400`: Invalid request parameters or connection failed
   - `500`: Server error during backup collection
 - **Notes**: 
-  - The endpoint automatically detects the optimal connection protocol (HTTPS → HTTPS with self-signed → HTTP)
-  - Protocol detection attempts are made in order of security preference
+  - New host-based requests default to HTTPS. Set `"protocol": "http"` only for an intentionally unencrypted HTTP server. Existing server-ID requests use the stored URL scheme unless explicitly overridden.
+  - No automatic HTTP fallback or redirect following is performed; private CA trust may be supplied using `NODE_EXTRA_CA_CERTS`.
   - Connection timeouts are configurable via environment variables
   - Logs collected data in development mode for debugging
   - Ensures backup settings are complete for all servers and backups
   - Uses default port 8200 if not specified
-  - The detected protocol and server URL are automatically stored in the database
+  - The selected protocol and server URL are automatically stored in the database
   - `serverAlias` is retrieved from the database and may be empty if no alias is set
   - The frontend should use `serverAlias || serverName` for display purposes
   - Supports both JSON download and direct API collection methods
@@ -131,6 +132,7 @@
   ```json
   {
     "hostname": "duplicati-server.local",
+    "protocol": "https",
     "port": 8200,
     "password": "your-password",
     "serverId": "optional-server-id"
@@ -147,6 +149,7 @@
   {
     "serverId": "server-id",
     "hostname": "new-hostname.local",
+    "protocol": "https",
     "port": 8200,
     "password": "new-password"
   }
@@ -182,7 +185,7 @@
   - `404`: Server not found (when serverId provided) or no password stored for server
   - `500`: Server error during schedule synchronization
 - **Notes**: 
-  - The endpoint automatically detects the optimal connection protocol (HTTPS → HTTPS with self-signed → HTTP)
+  - New host-based requests default to HTTPS. Set `"protocol": "http"` only for an intentionally unencrypted HTTP server. Existing server-ID requests use the stored URL scheme unless explicitly overridden.
   - Can be called with just serverId to use stored server credentials
   - Can be called with serverId and new credentials to update server connection details
   - Can be called with hostname/port/password without serverId for new servers
@@ -204,6 +207,7 @@
   ```json
   {
     "hostname": "duplicati-server.local",
+    "protocol": "https",
     "port": 8200,
     "password": "your-password",
     "duplistatusUrl": "http://duplistatus.local:9666/api/upload",
@@ -211,6 +215,8 @@
   }
   ```
   To update an existing server, send `serverId` and omit `password` to reuse the stored Duplicati password.
+  New host-based requests default to HTTPS. For an intentionally HTTP server, set `"protocol": "http"`.
+  Existing server-ID requests retain their stored scheme unless explicitly overridden.
 - **Response**:
   ```json
   {
@@ -218,7 +224,7 @@
     "serverId": "duplicati-machine-id",
     "serverName": "Server Name",
     "serverAlias": "",
-    "serverUrl": "http://duplicati-server.local:8200",
+    "serverUrl": "https://duplicati-server.local:8200",
     "requireApiKey": false,
     "appliedSettings": {
       "--send-http-json-urls": "http://duplistatus.local:9666/api/upload",
@@ -240,10 +246,30 @@
   - Query-string API keys in the duplistatus URL are redacted in audit logs.
   - The UI can collect backup logs after setup with `/api/backups/collect`.
 
+## Duplicati Gateway Authentication - `/api/configuration/duplicati-gateway`
+
+- **GET** returns available deployment profiles with their ID, stable server ID and HTTPS API URL.
+- **PATCH** accepts `{"serverId":"registered-machine-id","profileId":"backup-gateway"}`.
+  Set `profileId` to null to return to native authentication. A profile must be assigned to the exact server;
+  certificate paths and private key data are not exposed through the API.
+- Both methods require an administrator session; PATCH requires a CSRF token.
+- Gateway collection, schedule synchronization and connection tests accept the registered server ID.
+  The protected API origin is determined by the profile. Gateway collection and synchronization reject
+  caller-supplied hostname, port, protocol and password overrides. Automatic setup also uses the saved profile and is subject to the gateway authorization policy.
+
+## Duplicati Connection Security - `/api/configuration/duplicati-transport`
+
+- **Methods**: GET, PATCH
+- **Authentication**: Administrator session required. PATCH also requires a CSRF token.
+- **Response**: `{"requireHttps": false}` by default.
+- **PATCH body**: `{"requireHttps": true}` enables HTTPS-only outbound Duplicati connections. Send `false` to permit explicitly configured HTTP addresses again.
+- **Errors**: `400` for missing or non-boolean `requireHttps`, `401` for an unauthenticated request, and `403` for non-admin access or an invalid CSRF token.
+- **Behavior**: The setting is stored in the application database, applies to collection, schedule synchronization, setup and connection tests, and is enforced before outbound HTTP requests. HTTPS certificate and hostname verification and redirect rejection apply in both modes.
+
 ## Test Server Connection - `/api/servers/test-connection` {/* #test-server-connection---apiserverstest-connection */}
 - **Endpoint**: `/api/servers/test-connection`
 - **Method**: POST
-- **Description**: Tests the connection to a Duplicati server to verify it's accessible.
+- **Description**: Tests the connection to a Duplicati server to verify it's accessible. The supplied HTTP or HTTPS URL is used directly; HTTPS certificate and hostname verification is required and redirects are rejected.
 - **Request Body**:
   ```json
   {
@@ -264,7 +290,7 @@
   - The endpoint validates URL format and tests connectivity
   - Returns success if the server responds with a 401 status (expected for login endpoint without credentials)
   - Tests connection to the Duplicati server's login endpoint
-  - Supports both HTTP and HTTPS protocols
+  - Supports HTTPS and, when the global HTTPS requirement is disabled, explicit HTTP URLs
   - Uses timeout configuration for connection testing
 
 ## Get Server URL - `/api/servers/:serverId/server-url` {/* #get-server-url---apiserversserveridserver-url */}
@@ -376,7 +402,7 @@
 ### Server groups - `/api/server-groups` {/* #server-groups---apiserver-groups */}
 - **Endpoint**: `/api/server-groups`
 - **Method**: GET, POST
-- **Description**: GET returns the groups visible to the signed-in user, including member counts. POST creates a group. The name is 1–80 characters and unique ignoring case. A server belongs to one group or none.
+- **Description**: GET returns the groups visible to the signed-in user, including member counts. POST creates a group. The name is 1â€“80 characters and unique ignoring case. A server belongs to one group or none.
 - **Authentication**: Listing visible groups requires an authenticated session. POST and the related administration routes require an administrator; only state-changing requests require a CSRF token.
 - **Related routes**:
   - `GET`, `PATCH`, and `DELETE` `/api/server-groups/:id` read deletion impact, rename, or delete. Deleting ungroups the servers, clears user group access without restoring all-server access, and retires that group's summary. Servers, backups, and delivery history remain
@@ -800,7 +826,7 @@
 ### List API Keys - `/api/api-keys` {/* #list-api-keys---apiapi-keys */}
 - **Endpoint**: `/api/api-keys`
 - **Method**: GET
-- **Description**: Lists all API keys. Secrets are never returned; each key includes a fingerprint (`Qk7v…3xTa`).
+- **Description**: Lists all API keys. Secrets are never returned; each key includes a fingerprint (`Qk7vâ€¦3xTa`).
 - **Authentication**: Requires admin privileges, valid session and CSRF token
 - **Error Responses**:
   - `401`: Unauthorized - Invalid session or CSRF token
@@ -1011,3 +1037,17 @@
   - File names are validated to prevent directory traversal attacks
   - Exported file includes timestamp in filename
   - Useful for external analysis and troubleshooting
+
+
+## OIDC configuration
+
+`GET /api/configuration/oidc` returns whether OIDC is enabled and whether a valid deployment profile is available, plus non-secret profile metadata when configured. `PATCH /api/configuration/oidc` accepts a JSON object such as `{"enabled": true}`. Both require an administrator session; mutations require CSRF protection. Enabling validates provider discovery. Disabling revokes OIDC sessions and pending authorization transactions.
+
+`GET /api/auth/oidc/status` exposes the sign-in availability flag. `GET /api/auth/oidc/start` initiates an authorization-code flow with PKCE, state and nonce. The registered HTTPS callback consumes the authorization transaction and code once, validates the provider response, and creates a local session only for a preassociated account. Account association requires a verified request and administrator approval.
+
+- `GET /api/auth/oidc/link` returns the signed-in user's own linked identity and pending association (if any), plus the `enabled` and `canRequest` flags.
+- `POST /api/auth/oidc/link` requires an authenticated local session, valid CSRF token, and JSON `{"currentPassword":"..."}`. It returns an authorization URL and sets the secure transaction cookie. Navigate to the URL; the standard callback verifies the identity and returns `{"pending":true}` to JSON clients or redirects browser navigation to **Settings** → **Single sign-on** without changing the existing local session.
+- `GET /api/configuration/oidc/identities` returns linked identities and verified, unexpired association requests to administrators.
+- `PATCH /api/configuration/oidc/identities` requires an administrator session and CSRF token. Approve using `{"action":"approve","userId":"...","requestId":"..."}`. The request ID identifies the exact verified issuer/subject proof, valid for 15 minutes. Direct subject submission is unsupported. Reject a specific pending request using `{"action":"reject","userId":"...","requestId":"..."}`. Revoke with `{"action":"revoke","userId":"..."}`; this removes the association and its OIDC sessions, invalidating outstanding OIDC transactions and association requests. Revocation and disabling remain available during provider outages.
+
+One provider identity may be associated with one local account. The account's existing role, server grants and group permissions govern access. At least one independent local administrator remains unassociated; attempts to remove that recovery path are rejected. Browser navigation to the start endpoint accepts an optional same-origin application `redirect` path. Browser failures redirect to the application with fixed status messages. The local logout endpoint terminates the duplistatus session; identity provider logout is independent.
