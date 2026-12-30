@@ -103,3 +103,12 @@ The password is stored encrypted in the database and is never shown in the user 
 
 <br/>
 
+
+
+## Automatic backup collection
+
+Administrators can enable **Automatic backup collection** in **Settings → Servers** and select a collection interval (5, 15, 30, 60, 120 or 240 minutes). It is disabled by default. The integrated background service uses each registered gateway-authenticated server's deployment-controlled HTTPS/mTLS profile, imports up to 999 historical entries per job, and updates backup schedules using the normal collection operation. It requires no extra local account, stored password or external scheduler.
+
+Collection runs at the selected UTC interval, and the setting persists across restarts. An administrator can disable it at any time. A collection already underway may finish; subsequent automatic collections are skipped. Concurrent automatic collections are prevented, and a manual collection for the same gateway server returns a busy response while a run is in progress. Manual collection and native password connections remain available.
+
+The application audit log records automatic collection outcomes and the background service reports failures. Automatic collection retrieves existing results and does not initiate backup jobs. Dashboard refresh controls the browser display; the collection interval controls source freshness.

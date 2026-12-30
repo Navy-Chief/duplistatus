@@ -226,6 +226,7 @@ export interface StoredNotificationTemplates {
 export const DAILY_SUMMARY_CONFIG_KEY = 'daily_summary';
 export const DAILY_SUMMARY_DISPATCH_TASK = 'daily-summary-dispatch';
 export const DATABASE_COMPACT_TASK = 'database-compact';
+export const AUTOMATIC_COLLECTION_TASK = 'automatic-backup-collection';
 export const DATABASE_COMPACT_CRON_EXPRESSION = '0 4 * * 0';
 
 export interface DailySummaryConfig {

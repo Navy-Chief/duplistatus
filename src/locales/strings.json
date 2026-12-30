@@ -526,11 +526,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 509
+        "line": 510
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 512
+        "line": 513
       }
     ]
   },
@@ -2769,7 +2769,7 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 340
+        "line": 341
       }
     ]
   },
@@ -2873,11 +2873,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 565
+        "line": 566
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 567
+        "line": 568
       }
     ]
   },
@@ -2908,11 +2908,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 578
+        "line": 579
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 581
+        "line": 582
       }
     ]
   },
@@ -2943,11 +2943,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 592
+        "line": 593
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 595
+        "line": 596
       }
     ]
   },
@@ -10938,11 +10938,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 448
+        "line": 449
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 451
+        "line": 452
       }
     ]
   },
@@ -10975,11 +10975,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 435
+        "line": 436
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 438
+        "line": 439
       }
     ]
   },
@@ -12717,11 +12717,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 538
+        "line": 539
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 541
+        "line": 542
       },
       {
         "file": "src/components/settings/setup-server-modal.tsx",
@@ -14640,11 +14640,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 606
+        "line": 607
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 609
+        "line": 610
       }
     ]
   },
@@ -14793,6 +14793,10 @@
       {
         "file": "src/components/settings/audit-log-retention-form.tsx",
         "line": 144
+      },
+      {
+        "file": "src/components/settings/automatic-collection-settings.tsx",
+        "line": 91
       },
       {
         "file": "src/components/settings/backup-notifications-form.tsx",
@@ -15616,7 +15620,7 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 458
+        "line": 459
       }
     ]
   },
@@ -15968,6 +15972,96 @@
       {
         "file": "src/components/settings/audit-log-viewer.tsx",
         "line": 698
+      }
+    ]
+  },
+  "a46934ec": {
+    "source": "Could not load automatic collection settings",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/automatic-collection-settings.tsx",
+        "line": 32
+      }
+    ]
+  },
+  "b176e1f2": {
+    "source": "Automatic collection settings saved",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/automatic-collection-settings.tsx",
+        "line": 54
+      }
+    ]
+  },
+  "bca978d1": {
+    "source": "Settings saved, but the background service could not reload. Save again or restart the service.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/automatic-collection-settings.tsx",
+        "line": 56
+      }
+    ]
+  },
+  "62a34827": {
+    "source": "Could not save automatic collection settings",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/automatic-collection-settings.tsx",
+        "line": 59
+      }
+    ]
+  },
+  "0e82b7d9": {
+    "source": "Automatic backup collection",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/automatic-collection-settings.tsx",
+        "line": 67
+      }
+    ]
+  },
+  "73033d20": {
+    "source": "Automatically retrieve backup history and schedules from registered gateway-authenticated Duplicati servers. Disabled by default.",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/automatic-collection-settings.tsx",
+        "line": 70
+      }
+    ]
+  },
+  "04309fcc": {
+    "source": "Enable automatic collection",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/automatic-collection-settings.tsx",
+        "line": 76
+      }
+    ]
+  },
+  "e88e40a2": {
+    "source": "Collection interval",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/automatic-collection-settings.tsx",
+        "line": 79
+      }
+    ]
+  },
+  "31b2dd3e": {
+    "source": "{{minutes}} minutes",
+    "translated": {},
+    "locations": [
+      {
+        "file": "src/components/settings/automatic-collection-settings.tsx",
+        "line": 86
       }
     ]
   },
@@ -17752,11 +17846,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 389
+        "line": 390
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 392
+        "line": 393
       }
     ]
   },
@@ -23697,11 +23791,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 402
+        "line": 403
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 405
+        "line": 406
       }
     ]
   },
@@ -25897,11 +25991,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 523
+        "line": 524
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 526
+        "line": 527
       }
     ]
   },
@@ -27865,11 +27959,11 @@
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 496
+        "line": 497
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 499
+        "line": 500
       }
     ]
   },
@@ -38854,15 +38948,15 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 104
+        "line": 105
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 135
+        "line": 136
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 164
+        "line": 165
       }
     ]
   },
@@ -38889,15 +38983,15 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 105
+        "line": 106
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 136
+        "line": 137
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 165
+        "line": 166
       }
     ]
   },
@@ -38924,7 +39018,7 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 313
+        "line": 314
       }
     ]
   },
@@ -38951,7 +39045,7 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 323
+        "line": 324
       }
     ]
   },
@@ -38978,7 +39072,7 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 346
+        "line": 347
       }
     ]
   },
@@ -39005,7 +39099,7 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 356
+        "line": 357
       }
     ]
   },
@@ -39032,7 +39126,7 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 366
+        "line": 367
       }
     ]
   },
@@ -39059,11 +39153,11 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 376
+        "line": 377
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 379
+        "line": 380
       }
     ]
   },
@@ -39090,11 +39184,11 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 415
+        "line": 416
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 418
+        "line": 419
       }
     ]
   },
@@ -39121,7 +39215,7 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 425
+        "line": 426
       }
     ]
   },
@@ -39148,11 +39242,11 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 468
+        "line": 469
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 471
+        "line": 472
       }
     ]
   },
@@ -39177,11 +39271,11 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 482
+        "line": 483
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 485
+        "line": 486
       }
     ]
   },
@@ -39206,11 +39300,11 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 553
+        "line": 554
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 556
+        "line": 557
       }
     ]
   },
@@ -39237,11 +39331,11 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 621
+        "line": 622
       },
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 624
+        "line": 625
       }
     ]
   },
@@ -39268,7 +39362,7 @@
     "locations": [
       {
         "file": "src/components/settings/settings-page-client.tsx",
-        "line": 635
+        "line": 636
       }
     ]
   },

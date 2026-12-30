@@ -3,12 +3,13 @@ import * as cron from 'node-cron';
 import { checkOverdueBackups } from '@/lib/overdue-backup-checker';
 import { AuditLogger } from '@/lib/audit-logger';
 import { getConfiguration, clearRequestCache } from '@/lib/db-utils';
-import { CronServiceStatus, TaskExecutionResult, CronServiceConfig, DAILY_SUMMARY_DISPATCH_TASK, DATABASE_COMPACT_TASK } from '@/lib/types';
+import { CronServiceStatus, TaskExecutionResult, CronServiceConfig, DAILY_SUMMARY_DISPATCH_TASK, DATABASE_COMPACT_TASK, AUTOMATIC_COLLECTION_TASK } from '@/lib/types';
 import { getCronConfig } from '@/lib/db-utils';
 import { refreshDuplicatiVersions } from '@/lib/duplicati-version-service';
 import { dispatchScheduledDailySummary } from '@/lib/daily-summary';
 import { dispatchDueGroupReports } from '@/lib/daily-summary-groups';
 import { compactDatabase } from '@/lib/database-compact';
+import { runAutomaticCollection } from '@/lib/automatic-collection';
 
 const timestamp = () => new Date().toLocaleString(undefined, { hour12: false, timeZoneName: 'short' }).replace(',', '');
 
@@ -18,6 +19,7 @@ const KNOWN_TASKS = [
   'duplicati-version-refresh',
   DATABASE_COMPACT_TASK,
   DAILY_SUMMARY_DISPATCH_TASK,
+  AUTOMATIC_COLLECTION_TASK,
 ] as const;
 
 type KnownTaskName = (typeof KNOWN_TASKS)[number];
@@ -204,6 +206,18 @@ class CronService {
         this.lastRunTimes[taskName] = new Date().toISOString();
         delete this.errors[taskName];
         return { taskName, success: true, message: refreshResult.message };
+      }
+      case AUTOMATIC_COLLECTION_TASK: {
+        const result = await runAutomaticCollection();
+        this.lastRunTimes[taskName] = new Date().toISOString();
+        if (result.success) {
+          delete this.errors[taskName];
+          console.log(`[CronService] ${timestamp()}: ${result.message}`);
+        } else {
+          this.errors[taskName] = result.message;
+          console.error(`[CronService] ${timestamp()}: ${result.message}`);
+        }
+        return { taskName, success: result.success, message: result.message, statistics: { ...result.statistics } };
       }
       case DATABASE_COMPACT_TASK: {
         const compactResult = await compactDatabase();

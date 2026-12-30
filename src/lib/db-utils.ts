@@ -1,7 +1,7 @@
 import { db, dbOps, waitForDatabaseReady } from './db';
 import { formatDurationFromSeconds } from "@/lib/db";
 import type { BackupStatus, NotificationEvent, BackupKey, OverdueTolerance, BackupNotificationConfig, OverdueNotifications, ChartDataPoint, SMTPConfig, SMTPConfigEncrypted, NotificationTemplate, NtfyConfig, SMTPConnectionType, SupportedTemplateLanguage, DuplicatiVersionCache, DuplicatiVersionCheckConfig, DuplicatiVersionStatus, DailySummaryConfig, StoredNotificationTemplates, DailySummaryTemplateSet } from "@/lib/types";
-import { DAILY_SUMMARY_CONFIG_KEY, DAILY_SUMMARY_DISPATCH_TASK, DATABASE_COMPACT_TASK, DATABASE_COMPACT_CRON_EXPRESSION } from '@/lib/types';
+import { DAILY_SUMMARY_CONFIG_KEY, DAILY_SUMMARY_DISPATCH_TASK, DATABASE_COMPACT_TASK, DATABASE_COMPACT_CRON_EXPRESSION, AUTOMATIC_COLLECTION_TASK } from '@/lib/types';
 import { parseConfigurationBackupKey, pruneConfigurationRecord } from '@/lib/orphaned-configuration';
 import { CronServiceConfig, CronInterval } from './types';
 import { cronIntervalMap, findCronIntervalBySchedule } from './cron-interval-map';
@@ -23,6 +23,7 @@ import type { UserServerGrant } from './user-server-grants';
 import { resolveMergeGroup } from './server-groups';
 import { blockGroupReportRetries } from './daily-summary-ledger';
 import { isProvisionalServerId, PROVISIONAL_SERVER_ID_PREFIX } from './duplicati-identity';
+import { buildAutomaticCollectionCronExpression, parseAutomaticCollectionConfig, type AutomaticCollectionConfig } from './automatic-collection-config';
 import { getUniqueServerName, stripCollisionSuffix } from './server-name';
 import {
   buildDuplicatiVersionCronExpression,
@@ -285,12 +286,34 @@ function persistDefaultCronConfigIfAbsent(): void {
   }
 }
 
+export function getAutomaticCollectionConfig(): AutomaticCollectionConfig {
+  const raw = getConfiguration('automatic_backup_collection');
+  try {
+    return parseAutomaticCollectionConfig(raw ? JSON.parse(raw) : null) ?? { enabled: false, intervalMinutes: 60 };
+  } catch {
+    return { enabled: false, intervalMinutes: 60 };
+  }
+}
+
+export function setAutomaticCollectionConfig(config: AutomaticCollectionConfig): void {
+  setConfiguration('automatic_backup_collection', JSON.stringify(config));
+}
+
 function applyCronTaskOverlays(config: CronServiceConfig): CronServiceConfig {
-  return applyDailySummaryDispatchSchedule(
-    applyDuplicatiVersionRefreshSchedule(
-      applyDatabaseCompactSchedule(config)
-    )
+  const overlaid = applyDailySummaryDispatchSchedule(
+    applyDuplicatiVersionRefreshSchedule(applyDatabaseCompactSchedule(config))
   );
+  const collection = getAutomaticCollectionConfig();
+  return {
+    ...overlaid,
+    tasks: {
+      ...overlaid.tasks,
+      [AUTOMATIC_COLLECTION_TASK]: {
+        cronExpression: buildAutomaticCollectionCronExpression(collection.intervalMinutes),
+        enabled: collection.enabled,
+      },
+    },
+  };
 }
 
 function applyDuplicatiVersionRefreshSchedule(config: CronServiceConfig): CronServiceConfig {
@@ -2675,7 +2698,7 @@ export async function getConfigBackupSettings(forceRecalculation: boolean = fals
     requestCache.delete('backupSettings');
   }
   
-  return getCachedOrCompute('backupSettings', async () => {
+  const recalculate = () => {
     try {
     // Re-read backup_settings from database (may have changed since initial check)
     const currentBackupSettingsJson = getConfiguration('backup_settings');
@@ -2900,7 +2923,10 @@ export async function getConfigBackupSettings(forceRecalculation: boolean = fals
     console.error('Failed to get backup settings configuration:', error instanceof Error ? error.message : String(error));
     return {};
   }
-  }, 'getConfigBackupSettings');
+  };
+  return getCachedOrCompute('backupSettings', async () =>
+    isNextProductionBuild() ? recalculate() : db.transaction(recalculate).immediate(),
+    'getConfigBackupSettings');
 }
 
 export function setConfigBackupSettings(backupSettings: Record<BackupKey, BackupNotificationConfig>): void {

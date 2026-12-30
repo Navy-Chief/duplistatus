@@ -270,6 +270,12 @@ export async function POST(request: NextRequest) {
       if (uploadGroupId && existingServer && !serverMatchesReadGrant(machineId, { groupId: uploadGroupId })) {
         return { rejected: true as const };
       }
+      const duplicate = dbOps.checkDuplicateBackup.get({
+        server_id: machineId,
+        backup_name: extraFields['backup-name'],
+        date: backupDate,
+      }) as { count: number } | undefined;
+      if (duplicate && duplicate.count > 0) return { duplicate: true as const };
       if (!existingServer) {
         const otherNames = (dbOps.getAllServers.all() as Array<{ name: string }>).map((server) => server.name);
         dbOps.insertServerIfNotExistsWithDefaults.run({
@@ -384,7 +390,10 @@ export async function POST(request: NextRequest) {
       });
     });
 
-    const outcome = transaction() as { rejected?: boolean } | undefined;
+    const outcome = transaction.immediate() as { rejected?: boolean; duplicate?: boolean } | undefined;
+    if (outcome?.duplicate) {
+      return NextResponse.json({ error: 'ignored, duplicated data' }, { status: 409 });
+    }
     if (outcome?.rejected) {
       return NextResponse.json(
         { error: 'Server not found', errorCode: 'SERVER_NOT_FOUND' },

@@ -257,6 +257,13 @@
   The protected API origin is determined by the profile. Gateway collection and synchronization reject
   caller-supplied hostname, port, protocol and password overrides. Automatic setup also uses the saved profile and is subject to the gateway authorization policy.
 
+## Automatic backup collection - `/api/configuration/automatic-collection`
+
+- **GET** returns `{"enabled":false,"intervalMinutes":60}` by default. Administrator session required.
+- **PATCH** accepts `{"enabled":true,"intervalMinutes":60}`. Both fields are required; supported intervals are 5, 15, 30, 60, 120 and 240 minutes. Administrator session and valid CSRF token required.
+- A successful settings save includes `scheduleReloaded`. If false, the persisted setting is valid but the background service could not reload. Retry saving or restart the service.
+- The automatic task uses only registered gateway profiles, shares the existing collection implementation, retains the 999-entry history limit and records system audit events. A conflicting same-server manual collection returns HTTP 409 with `COLLECTION_IN_PROGRESS`.
+
 ## Duplicati Connection Security - `/api/configuration/duplicati-transport`
 
 - **Methods**: GET, PATCH

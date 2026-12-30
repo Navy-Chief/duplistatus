@@ -77,6 +77,7 @@ Default configuration:
   - duplicati-version-refresh: Updates cached Duplicati channel versions from GitHub. Default is daily at 3 AM UTC (`0 3 * * *`); the interval and start hour are configured in Settings → Duplicati Versions.
   - database-compact: Weekly Sunday 04:00 UTC (`0 4 * * 0`). Removes leftover notification settings, backup rows without a server, servers with no backups, and vacuums SQLite.
   - daily-summary-dispatch: Sends the Daily Summary email once per day at `daily_summary.utcTime` (`minute hour * * *` UTC). Default is 01:00 UTC (`0 1 * * *`). Changing the send time updates this expression and requires a cron reload. Generic `POST /trigger/daily-summary-dispatch` is rejected.
+  - automatic-backup-collection: Optional history and schedule collection from registered HTTPS/mTLS gateway servers. Disabled by default; configured in Settings → Servers at 5, 15, 30, 60, 120 or 240 minutes. Shared database leases prevent overlapping runs and same-server manual collection. No user session or external scheduler is required.
 
 ## API Endpoints
 

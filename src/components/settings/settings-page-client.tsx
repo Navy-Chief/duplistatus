@@ -14,6 +14,7 @@ import { NotificationTemplatesForm } from '@/components/settings/notification-te
 import { DailySummaryForm } from '@/components/settings/daily-summary-form';
 import { ServerSettingsForm } from '@/components/settings/server-settings-form';
 import { DuplicatiTransportSettings } from '@/components/settings/duplicati-transport-settings';
+import { AutomaticCollectionSettings } from '@/components/settings/automatic-collection-settings';
 import { DuplicatiGatewaySettings } from '@/components/settings/duplicati-gateway-settings';
 import { ServerGroupsSettings } from '@/components/settings/server-groups-settings';
 import { EmailConfigurationForm } from '@/components/settings/email-configuration-form';
@@ -666,6 +667,7 @@ export function SettingsPageClient({ currentUser }: SettingsPageClientProps) {
                 <>
                   {currentUser?.isAdmin && <DuplicatiTransportSettings />}
                   {currentUser?.isAdmin && <DuplicatiGatewaySettings servers={config.serverAddresses || []} />}
+                  {currentUser?.isAdmin && <AutomaticCollectionSettings />}
                   <ServerSettingsForm serverAddresses={config.serverAddresses || []} />
                 </>
               )}

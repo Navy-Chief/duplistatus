@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 
 ### Security
+- **Automatic gateway backup collection**: Optional administrator-controlled background collection using existing HTTPS/mTLS profiles and the 999-entry history limit. Disabled by default; system audit events and shared collection leases support unattended operation while preserving manual collection.
 - **Administrator-managed OIDC association**: Administrators can associate an existing local account with its exact identity provider subject before the first login, retaining role, server access, revocation and independent recovery protections.
 - **Single sign-on UI**: Optional OIDC login, verified account association, administrator approval and rejection, revocation, deployment settings and local recovery are integrated into the login page, user menu and Settings. Browser errors return to the application with safe messages, and same-origin deep links are preserved.
 - **Verified OIDC account association**: Existing local accounts can request association after password confirmation and OIDC identity proof. Administrators approve or revoke associations; revocation invalidates the affected OIDC sessions. A separate unassociated local administrator remains available for recovery, including during identity provider outages.
